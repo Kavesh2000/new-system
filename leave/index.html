@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0A2540 0%, #0F766E 100%);
+            min-height: 100vh;
+        }
+        .nav-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 2px solid #0ea5ff;
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+    <!-- Navigation -->
+    <nav class="nav-bar text-white p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">📅 Leave Management System</h1>
+            <div class="flex gap-4 items-center">
+                <span id="userNameDisplay" class="text-sm">Not logged in</span>
+                <button id="logoutBtn" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-white">Logout</button>
+                <button id="backBtn" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white">Back to Portal</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto p-4">
+        <!-- Login Section -->
+        <div id="loginSection" class="bg-white rounded-lg shadow-lg p-8 max-w-md mx-auto">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Leave System Login</h2>
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="loginEmail" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="loginPassword" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md font-semibold">Login</button>
+                <p id="loginError" class="mt-4 text-center text-red-500 text-sm"></p>
+            </form>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="hidden">
+            <!-- Tabs -->
+            <div class="flex gap-2 mb-6">
+                <button id="balanceTab" class="bg-blue-600 text-white px-6 py-2 rounded">Leave Balance</button>
+                <button id="requestTab" class="bg-gray-600 text-white px-6 py-2 rounded hover:bg-gray-700">Submit Request</button>
+                <button id="historyTab" class="bg-gray-600 text-white px-6 py-2 rounded hover:bg-gray-700">My Requests</button>
+                <button id="approvalTab" class="bg-gray-600 text-white px-6 py-2 rounded hover:bg-gray-700">Approvals</button>
+            </div>
+
+            <!-- Leave Balance Tab -->
+            <div id="balanceView" class="bg-white rounded-lg shadow-lg p-8">
+                <h3 class="text-2xl font-bold mb-6">My Leave Balance</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
+                        <h4 class="font-semibold text-blue-900">Annual Leave</h4>
+                        <p class="text-3xl font-bold text-blue-600" id="annualBalance">21</p>
+                        <p class="text-sm text-gray-600">days available</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg border-2 border-green-300">
+                        <h4 class="font-semibold text-green-900">Sick Leave</h4>
+                        <p class="text-3xl font-bold text-green-600" id="sickBalance">7</p>
+                        <p class="text-sm text-gray-600">days available</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Request Tab -->
+            <div id="requestView" class="bg-white rounded-lg shadow-lg p-8 hidden">
+                <h3 class="text-2xl font-bold mb-6">Submit Leave Request</h3>
+                <form id="leaveForm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Leave Type</label>
+                            <select id="leaveType" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select type</option>
+                                <option value="annual">Annual Leave</option>
+                                <option value="sick">Sick Leave</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Number of Days</label>
+                            <input type="number" id="numDays" min="1" max="30" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Start Date</label>
+                            <input type="date" id="startDate" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">End Date</label>
+                            <input type="date" id="endDate" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">Reason</label>
+                        <textarea id="reason" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md font-semibold">Submit Request</button>
+                    <p id="submitMessage" class="mt-4 text-center"></p>
+                </form>
+            </div>
+
+            <!-- My Requests Tab -->
+            <div id="historyView" class="bg-white rounded-lg shadow-lg p-8 hidden">
+                <h3 class="text-2xl font-bold mb-6">My Leave Requests</h3>
+                <div id="requestsList" class="space-y-4">
+                    <p class="text-gray-500">No leave requests yet</p>
+                </div>
+            </div>
+
+            <!-- Approvals Tab -->
+            <div id="approvalView" class="bg-white rounded-lg shadow-lg p-8 hidden">
+                <h3 class="text-2xl font-bold mb-6">Pending Approvals</h3>
+                <div id="approvalsList" class="space-y-4">
+                    <p class="text-gray-500">No pending approvals</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '..'; // Parent directory for API calls
+
+        // State management
+        let currentUser = null;
+        let leaveRequests = [];
+        let employees = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkLogin();
+            loadEmployees();
+            setupEventListeners();
+        });
+
+        function checkLogin() {
+            const userId = sessionStorage.getItem('leaveUserId');
+            const userName = sessionStorage.getItem('leaveUserName');
+            
+            if (userId && userName) {
+                currentUser = { id: userId, name: userName };
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        }
+
+        function loadEmployees() {
+            // Try to load from API
+            fetch(API_BASE + '/api/users')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.users) {
+                        employees = data.users;
+                    } else {
+                        loadFallbackEmployees();
+                    }
+                })
+                .catch(() => loadFallbackEmployees());
+        }
+
+        function loadFallbackEmployees() {
+            const stored = localStorage.getItem('employees');
+            employees = stored ? JSON.parse(stored) : [];
+        }
+
+        function setupEventListeners() {
+            // Login
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            document.getElementById('backBtn').addEventListener('click', goBack);
+
+            // Tabs
+            document.getElementById('balanceTab').addEventListener('click', () => switchTab('balance'));
+            document.getElementById('requestTab').addEventListener('click', () => switchTab('request'));
+            document.getElementById('historyTab').addEventListener('click', () => switchTab('history'));
+            document.getElementById('approvalTab').addEventListener('click', () => switchTab('approval'));
+
+            // Leave form
+            document.getElementById('leaveForm').addEventListener('submit', submitLeaveRequest);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            fetch(API_BASE + '/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    currentUser = data.user;
+                    sessionStorage.setItem('leaveUserId', data.user.id);
+                    sessionStorage.setItem('leaveUserName', data.user.full_name || data.user.name);
+                    showDashboard();
+                    loadLeaveRequests();
+                } else {
+                    document.getElementById('loginError').textContent = data.message || 'Invalid credentials';
+                }
+            })
+            .catch(err => {
+                document.getElementById('loginError').textContent = 'Login failed: ' + err.message;
+            });
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('leaveUserId');
+            sessionStorage.removeItem('leaveUserName');
+            currentUser = null;
+            leaveRequests = [];
+            showLogin();
+        }
+
+        function goBack() {
+            window.location.href = '../index.html';
+        }
+
+        function showLogin() {
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('userNameDisplay').textContent = currentUser.full_name || currentUser.name || 'User';
+            loadLeaveBalance();
+        }
+
+        function loadLeaveBalance() {
+            const user = employees.find(e => e.id == currentUser.id || e.email === currentUser.email);
+            if (user && user.leaveBalances) {
+                document.getElementById('annualBalance').textContent = user.leaveBalances.annual || 21;
+                document.getElementById('sickBalance').textContent = user.leaveBalances.sick || 7;
+            }
+        }
+
+        function loadLeaveRequests() {
+            const stored = localStorage.getItem('leaveRequests');
+            leaveRequests = stored ? JSON.parse(stored) : [];
+        }
+
+        function submitLeaveRequest(e) {
+            e.preventDefault();
+
+            const request = {
+                id: 'LR-' + Date.now(),
+                userId: currentUser.id,
+                userName: currentUser.full_name || currentUser.name,
+                leaveType: document.getElementById('leaveType').value,
+                numDays: parseInt(document.getElementById('numDays').value),
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                reason: document.getElementById('reason').value,
+                status: 'pending',
+                submittedAt: new Date().toISOString()
+            };
+
+            leaveRequests.push(request);
+            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
+
+            document.getElementById('submitMessage').textContent = 'Request submitted successfully!';
+            document.getElementById('submitMessage').className = 'mt-4 text-center text-green-600';
+            
+            setTimeout(() => {
+                document.getElementById('leaveForm').reset();
+                document.getElementById('submitMessage').textContent = '';
+                switchTab('history');
+            }, 2000);
+        }
+
+        function switchTab(tab) {
+            // Update buttons
+            document.querySelectorAll('.bg-gray-600, .bg-blue-600').forEach(btn => {
+                btn.classList.remove('bg-blue-600');
+                btn.classList.add('bg-gray-600');
+            });
+
+            if (tab === 'balance') {
+                document.getElementById('balanceTab').classList.remove('bg-gray-600');
+                document.getElementById('balanceTab').classList.add('bg-blue-600');
+                document.getElementById('balanceView').classList.remove('hidden');
+                document.getElementById('requestView').classList.add('hidden');
+                document.getElementById('historyView').classList.add('hidden');
+                document.getElementById('approvalView').classList.add('hidden');
+            } else if (tab === 'request') {
+                document.getElementById('requestTab').classList.remove('bg-gray-600');
+                document.getElementById('requestTab').classList.add('bg-blue-600');
+                document.getElementById('balanceView').classList.add('hidden');
+                document.getElementById('requestView').classList.remove('hidden');
+                document.getElementById('historyView').classList.add('hidden');
+                document.getElementById('approvalView').classList.add('hidden');
+            } else if (tab === 'history') {
+                document.getElementById('historyTab').classList.remove('bg-gray-600');
+                document.getElementById('historyTab').classList.add('bg-blue-600');
+                document.getElementById('balanceView').classList.add('hidden');
+                document.getElementById('requestView').classList.add('hidden');
+                document.getElementById('historyView').classList.remove('hidden');
+                document.getElementById('approvalView').classList.add('hidden');
+                displayLeaveRequests();
+            } else if (tab === 'approval') {
+                document.getElementById('approvalTab').classList.remove('bg-gray-600');
+                document.getElementById('approvalTab').classList.add('bg-blue-600');
+                document.getElementById('balanceView').classList.add('hidden');
+                document.getElementById('requestView').classList.add('hidden');
+                document.getElementById('historyView').classList.add('hidden');
+                document.getElementById('approvalView').classList.remove('hidden');
+                displayApprovals();
+            }
+        }
+
+        function displayLeaveRequests() {
+            const userRequests = leaveRequests.filter(r => r.userId == currentUser.id);
+            const list = document.getElementById('requestsList');
+
+            if (userRequests.length === 0) {
+                list.innerHTML = '<p class="text-gray-500">No leave requests yet</p>';
+                return;
+            }
+
+            list.innerHTML = userRequests.map(r => `
+                <div class="border-l-4 ${
+                    r.status === 'approved' ? 'border-green-500 bg-green-50' :
+                    r.status === 'rejected' ? 'border-red-500 bg-red-50' :
+                    'border-yellow-500 bg-yellow-50'
+                } p-4 rounded">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold">${r.leaveType.toUpperCase()} - ${r.numDays} days</h4>
+                            <p class="text-sm text-gray-600">${r.startDate} to ${r.endDate}</p>
+                            <p class="text-sm text-gray-600">Reason: ${r.reason}</p>
+                        </div>
+                        <span class="text-sm font-semibold px-3 py-1 rounded ${
+                            r.status === 'approved' ? 'bg-green-200 text-green-800' :
+                            r.status === 'rejected' ? 'bg-red-200 text-red-800' :
+                            'bg-yellow-200 text-yellow-800'
+                        }">${r.status.toUpperCase()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayApprovals() {
+            const list = document.getElementById('approvalsList');
+            const pendingRequests = leaveRequests.filter(r => r.status === 'pending');
+
+            if (pendingRequests.length === 0) {
+                list.innerHTML = '<p class="text-gray-500">No pending approvals</p>';
+                return;
+            }
+
+            list.innerHTML = pendingRequests.map(r => `
+                <div class="border border-gray-300 p-4 rounded">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold">${r.userName}</h4>
+                            <p class="text-sm text-gray-600">${r.leaveType.toUpperCase()} - ${r.numDays} days</p>
+                            <p class="text-sm text-gray-600">${r.startDate} to ${r.endDate}</p>
+                            <p class="text-sm text-gray-600">Reason: ${r.reason}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approveRequest('${r.id}')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Approve</button>
+                            <button onclick="rejectRequest('${r.id}')" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded">Reject</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function approveRequest(requestId) {
+            const request = leaveRequests.find(r => r.id === requestId);
+            if (request) {
+                request.status = 'approved';
+                localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
+                displayApprovals();
+            }
+        }
+
+        function rejectRequest(requestId) {
+            const request = leaveRequests.find(r => r.id === requestId);
+            if (request) {
+                request.status = 'rejected';
+                localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
+                displayApprovals();
+            }
+        }
+    </script>
+</body>
+</html>

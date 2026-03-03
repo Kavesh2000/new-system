@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Onit MFB</title>
+    <link rel="icon" href="assets/onit-logo.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        .sidebar-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        .sidebar-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        :root{
+            --bg-1:#0f172a; --accent:#3b82f6; --card:#ffffff;
+        }
+        body{ background: linear-gradient(180deg,#f8fafc 0%, #f1f5f9 100%); color:var(--bg-1); }
+        .card{ background:var(--card); border-radius:12px; box-shadow:0 10px 30px rgba(2,6,23,0.06); padding:1rem; }
+        .btn{ display:inline-flex; align-items:center; gap:.5rem; padding:.5rem 1rem; border-radius:10px; font-weight:600; cursor:pointer; }
+        .btn-primary{ background: linear-gradient(90deg,var(--accent),#2563eb); color:white; border:none; }
+        .btn-secondary{ background:#f1f5f9; color:var(--bg-1); border:none; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gradient-to-b from-blue-700 to-blue-900 text-white p-6">
+            <h1 class="text-2xl font-bold mb-8">Admin Panel</h1>
+            
+            <div class="mb-4 pb-4 border-b border-blue-600">
+                <p class="text-sm text-blue-100">Logged in as:</p>
+                <p id="userNameDisplay" class="font-semibold"></p>
+                <p id="userTypeDisplay" class="text-xs text-blue-200">Administrator</p>
+            </div>
+
+            <nav class="space-y-2">
+                <button onclick="switchSection('dashboard')" class="sidebar-link active w-full text-left px-4 py-3 rounded transition">
+                    📊 Dashboard
+                </button>
+                <button onclick="switchSection('tickets')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">
+                    🎫 Manage Tickets
+                </button>
+                <button onclick="switchSection('leave')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">
+                    🏖️ Manage Leave
+                </button>
+                <button onclick="switchSection('claims')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">💼 Manage Claims</button>
+                <button onclick="switchSection('users')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">👥 Manage Users</button>
+                <button onclick="switchSection('rights')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">🔐 Change of Rights</button>
+                <button onclick="switchSection('logs')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">📜 Logs</button>
+            </nav>
+
+            <div class="mt-8 pt-8 border-t border-blue-600">
+                <button onclick="logout()" class="w-full bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded transition">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <!-- Dashboard -->
+            <div id="dashboard" class="content-section active">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">Admin Dashboard</h2>
+                    
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <!-- Total Tickets Card -->
+                        <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-blue-500 hover:shadow-lg transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Total Tickets</p>
+                                    <p class="text-3xl font-bold text-blue-600 mt-2" id="totalTickets">0</p>
+                                </div>
+                                <div class="text-5xl text-blue-200">🎫</div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-3">Open: <span class="font-semibold text-blue-600" id="openTickets">0</span></p>
+                        </div>
+
+                        <!-- Total Users Card -->
+                        <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-green-500 hover:shadow-lg transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Total Users</p>
+                                    <p class="text-3xl font-bold text-green-600 mt-2" id="totalUsers">0</p>
+                                </div>
+                                <div class="text-5xl text-green-200">👥</div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-3">Active: <span class="font-semibold text-green-600" id="activeUsers">0</span></p>
+                        </div>
+
+                        <!-- Resolved This Month Card -->
+                        <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-orange-500 hover:shadow-lg transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Resolved</p>
+                                    <p class="text-3xl font-bold text-orange-600 mt-2" id="resolvedMonth">0</p>
+                                </div>
+                                <div class="text-5xl text-orange-200">✓</div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-3">This Month: <span class="font-semibold text-orange-600" id="resolvedThisMonth">0</span></p>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- Tickets Management -->
+            <div id="tickets" class="content-section">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">Manage Tickets</h2>
+                    
+                    <!-- Tickets List -->
+                    <div class="card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Ticket ID</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Assigned</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">User</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Subject</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Type</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Priority</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Status</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ticketsList" class="divide-y">
+                                    <tr>
+                                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">No tickets</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leave Management -->
+            <div id="leave" class="content-section">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">Manage Leave Requests</h2>
+                    
+                    <!-- Leave Requests List -->
+                    <div class="card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Req ID</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Employee</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Department</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Leave Type</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Start Date</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">End Date</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Days</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">HOD Approver</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Status</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaveRequestsList" class="divide-y">
+                                    <tr>
+                                        <td colspan="10" class="px-6 py-4 text-center text-gray-500">No pending leave requests</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Claims Management -->
+            <div id="claims" class="content-section">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">Manage Expense Claims</h2>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Claim ID</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">User</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Email</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Type</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Amount</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Date</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Approval Status</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="claimsListAdmin" class="divide-y">
+                                    <tr>
+                                        <td colspan="8" class="px-6 py-4 text-center text-gray-500">No claims</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Claim Details Modal -->
+            <div id="claimModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+                <div class="bg-white p-8 rounded-lg shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">Claim Details</h3>
+                        <button onclick="closeClaimModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div id="claimDetailsContent" class="space-y-6">
+                        <!-- Claim Information -->
+                        <div class="border-b pb-4">
+                            <h4 class="font-semibold mb-3 text-lg">Claim Information</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-sm text-gray-600">Claim ID</p>
+                                    <p id="modalClaimId" class="font-semibold text-lg">-</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Date Submitted</p>
+                                    <p id="modalClaimDate" class="font-semibold">-</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Claimant</p>
+                                    <p id="modalClaimant" class="font-semibold">-</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Email</p>
+                                    <p id="modalClaimEmail" class="font-semibold">-</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Type</p>
+                                    <p id="modalClaimType" class="font-semibold">-</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Amount</p>
+                                    <p id="modalClaimAmount" class="font-semibold">-</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="border-b pb-4">
+                            <h4 class="font-semibold mb-2">Description</h4>
+                            <p id="modalClaimDescription" class="text-gray-700 p-3 bg-gray-50 rounded">-</p>
+                        </div>
+                        
+                        <!-- Approval Status -->
+                        <div class="border-b pb-4">
+                            <h4 class="font-semibold mb-3 text-lg">Approval Status</h4>
+                            <div class="mb-3">
+                                <p class="text-sm text-gray-600">Current Status</p>
+                                <p id="modalApprovalStatus" class="px-3 py-2 rounded font-semibold inline-block bg-yellow-100 text-yellow-800">-</p>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-2">Approval Progress</p>
+                            <div id="modalApprovalProgress" class="space-y-2">
+                                <!-- Approval steps will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex gap-2 justify-end">
+                        <button onclick="closeClaimModal()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Management -->
+            <div id="users" class="content-section">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">Manage Users</h2>
+                    <div class="mb-4">
+                        <button onclick="showNewUserForm()" class="btn btn-primary">+ New User</button>
+                    </div>
+                    <div id="newUserForm" class="hidden card mb-6">
+                        <h3 class="font-semibold mb-3"><span id="formTitle">Create New User</span></h3>
+                        <form id="userForm" class="space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-sm font-medium">Full Name</label>
+                                    <input id="userFullName" class="w-full p-2 border rounded mt-1" required />
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium">Email</label>
+                                    <input id="userEmailInput" type="email" class="w-full p-2 border rounded mt-1" required />
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-sm font-medium">Username</label>
+                                    <input id="userUsernameInput" class="w-full p-2 border rounded mt-1" placeholder="auto-generated if empty" />
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium">Department</label>
+                                    <select id="userDeptInput" class="w-full p-2 border rounded mt-1" required>
+                                        <option value="">Select Department</option>
+                                        <option value="ICT">ICT</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Branch">Branch</option>
+                                        <option value="Customer Service">Customer Service</option>
+                                        <option value="Admin">Admin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-sm font-medium">Role</label>
+                                    <select id="userTypeInput" class="w-full p-2 border rounded mt-1" required>
+                                        <option value="Admin">Admin</option>
+                                        <option value="Finance Officer">Finance Officer</option>
+                                        <option value="ICT">ICT</option>
+                                        <option value="Operations">Operations</option>
+                                        <option value="Customer Service">Customer Service</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium">Password</label>
+                                    <input id="userPasswordInput" type="password" class="w-full p-2 border rounded mt-1" placeholder="Default: 1234" />
+                                </div>
+                            </div>
+                            <div class="flex gap-2 justify-end">
+                                <button type="submit" id="userFormSubmitBtn" class="btn btn-primary">Create User</button>
+                                <button type="button" onclick="hideNewUserForm()" class="btn btn-secondary">Cancel</button>
+                            </div>
+                            <input type="hidden" id="userEditId" />
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">ID</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Name</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Email</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Department</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Type</th>
+                                        <th class="px-6 py-3 text-left text-sm font-semibold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersList" class="divide-y">
+                                    <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No users</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Change of Rights -->
+            <div id="rights" class="content-section">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">Change of Rights</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Assign Role -->
+                        <div class="card">
+                            <h3 class="font-semibold text-lg mb-4">Assign Role to User</h3>
+                            <form id="changeRightsForm" class="space-y-4">
+                                <div>
+                                    <label class="text-sm font-medium">Select User</label>
+                                    <select id="changeRightsUser" class="w-full p-2 border rounded mt-1" required>
+                                        <option value="">Select user...</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium">Role to Assign</label>
+                                    <select id="changeRightsRole" class="w-full p-2 border rounded mt-1" required>
+                                        <option value="">Select role...</option>
+                                        <option value="Finance Officer">Finance Officer</option>
+                                        <option value="HOD Finance">HOD Finance</option>
+                                        <option value="Teller">Teller</option>
+                                        <option value="Operations">Operations</option>
+                                        <option value="Branch Manager">Branch Manager</option>
+                                        <option value="HOD Branch">HOD Branch</option>
+                                        <option value="ICT Officer">ICT Officer</option>
+                                        <option value="HOD ICT">HOD ICT</option>
+                                        <option value="HR">HR</option>
+                                        <option value="HOD Customer Service">HOD Customer Service</option>
+                                    </select>
+                                </div>
+                                <div id="departmentFieldContainer" style="display: none;">
+                                    <label class="text-sm font-medium">Department (for HOD role)</label>
+                                    <select id="changeRightsDept" class="w-full p-2 border rounded mt-1">
+                                        <option value="">Select department...</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Branch">Branch</option>
+                                        <option value="ICT">ICT</option>
+                                        <option value="Customer Service">Customer Service</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full btn btn-primary">Assign Role</button>
+                            </form>
+                        </div>
+                        
+                        <!-- User Roles List -->
+                        <div class="card">
+                            <h3 class="font-semibold text-lg mb-4">User Roles</h3>
+                            <div id="userRolesList" class="space-y-3">
+                                <p class="text-gray-500">Loading users...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Role Change History -->
+                    <div class="card mt-6">
+                        <h3 class="font-semibold text-lg mb-4">Role Change History</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gradient-to-r from-indigo-600 to-indigo-800 text-white">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left font-bold">📧 User</th>
+                                        <th class="px-4 py-2 text-left font-bold">👨‍💼 New Role</th>
+                                        <th class="px-4 py-2 text-left font-bold">📅 Assigned Date</th>
+                                        <th class="px-4 py-2 text-left font-bold">👤 Assigned By</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roleChangeHistoryTable" class="divide-y">
+                                    <tr><td colspan="4" class="px-4 py-2 text-center text-gray-500">No role changes yet</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs -->
+            <div id="logs" class="content-section">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">System Audit Logs</h2>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <select id="auditActivityFilter" class="p-2 border rounded" onchange="loadAuditLogs()">
+                            <option value="">All Activities</option>
+                        </select>
+                        <input id="auditSearch" placeholder="Search ip, path or details" class="flex-1 p-2 border rounded" />
+                        <button onclick="loadAuditLogs()" class="btn btn-secondary">Refresh</button>
+                        <button onclick="exportAuditLogsAsExcel()" class="btn" style="background:#10b981;color:white;border:none;">📥 Export Excel</button>
+                    </div>
+
+                    <div class="card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left font-semibold">Timestamp</th>
+                                        <th class="px-4 py-2 text-left font-semibold">Action</th>
+                                        <th class="px-4 py-2 text-left font-semibold">IP / User</th>
+                                        <th class="px-4 py-2 text-left font-semibold">Path</th>
+                                        <th class="px-4 py-2 text-left font-semibold">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditTable" class="divide-y">
+                                    <tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">No audit entries</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load data for specific sections
+            if (sectionId === 'users') {
+                loadUsers();
+            }
+            if (sectionId === 'rights') {
+                loadChangeRightsUsers();
+            }
+            if (sectionId === 'logs') {
+                loadAuditLogs();
+            }
+            if (sectionId === 'leave') {
+                loadLeaveRequests();
+            }
+            // notify other listeners
+            document.dispatchEvent(new CustomEvent('switchedToSection', { detail: sectionId }));
+        }
+
+        function logout() {
+            // Clear only session keys so admin/user data remains persisted
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userType');
+            localStorage.removeItem('isAdmin');
+            localStorage.removeItem('pendingUserEmail');
+            window.location.href = 'index.html';
+        }
+
+        function pushSentEmail(to, subject, body){ const sent = JSON.parse(localStorage.getItem('sentEmails')||'[]'); sent.push({to,subject,body,sentAt:new Date().toISOString()}); localStorage.setItem('sentEmails', JSON.stringify(sent)); }
+
+        function openAdminModal(action, ticketId){
+            // Reuse system modal but namespaced for admin; populate and show
+            const modal = document.getElementById('ticketModal');
+            if (!modal) return; // ensure modal exists
+            // use same global functions in system-clean modal
+            // set action via openTicketModal if available
+            try {
+                openTicketModal(action, ticketId);
+            } catch(e){
+                // fallback: prompt
+                if(action === 'progress') approveTicketImmediate(ticketId, action);
+                else {
+                    const notes = prompt('Notes (optional):');
+                    approveTicketImmediate(ticketId, action, notes);
+                }
+            }
+        }
+
+        function approveTicketImmediate(ticketId, action, notes){
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            const actorId = localStorage.getItem('userId');
+            const actor = employees.find(e => e.id === actorId) || { name: localStorage.getItem('userName') };
+            if (action === 'progress') ticket.status = 'In Progress';
+            else if (action === 'resolve') { ticket.status = 'Resolved'; ticket.resolvedAt = new Date().toISOString(); ticket.resolvedBy = actorId; ticket.resolvedByName = actor.name; }
+            else if (action === 'close') { ticket.status = 'Closed'; ticket.closedAt = new Date().toISOString(); ticket.closedBy = actorId; ticket.closedByName = actor.name; }
+            ticket.history = ticket.history || [];
+            ticket.history.push({ action: action, by: actorId, byName: actor.name, at: new Date().toISOString(), notes: notes || '' });
+            if (notes) ticket.resolutionNotes = (ticket.resolutionNotes||'') + '\n' + notes;
+            localStorage.setItem('tickets', JSON.stringify(tickets));
+            try { pushSentEmail(ticket.email, `Your ticket ${ticket.id} ${ticket.status}`, notes || ''); } catch(e){}
+            if (ticket.assignedTo) try { pushSentEmail((employees.find(e=>e.id===ticket.assignedTo)||{}).email||'', `Ticket ${ticket.id} ${ticket.status}`, notes || ''); } catch(e){}
+            loadTickets(); updateStats();
+        }
+
+
+
+        function approveClaim(claimId, approved) {
+            const claims = JSON.parse(localStorage.getItem('claims') || '[]');
+            const claim = claims.find(c => c.id === claimId);
+            if (claim) {
+                claim.status = approved ? 'Approved' : 'Rejected';
+                localStorage.setItem('claims', JSON.stringify(claims));
+                loadClaims();
+            }
+        }
+
+        // --- Audit log UI ---
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function loadAuditLogs() {
+            const tbody = document.getElementById('auditTable');
+            const filterSelect = document.getElementById('auditActivityFilter');
+            if (!tbody) return;
+            tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">Loading...</td></tr>';
+            
+            // All possible audit activities
+            const allActivities = ['login', 'failed-login', 'seed-users', 'create-user', 'update-user', 'delete-user', 'update-role', 'reset-passwords', 'approval-approved', 'approval-rejected', 'workflow-created'];
+            
+            fetch('/api/audit').then(r=>r.json()).then(data=>{
+                if (!data || !data.success || !Array.isArray(data.audits)) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-red-500">Failed to load audits</td></tr>';
+                    return;
+                }
+                
+                // Populate dropdown with all activities
+                if (filterSelect) {
+                    const currentValue = filterSelect.value;
+                    filterSelect.innerHTML = '<option value="">All Activities</option>' + allActivities.map(act => `<option value="${escapeHtml(act)}">${escapeHtml(act)}</option>`).join('');
+                    filterSelect.value = currentValue;
+                }
+                
+                const q = (document.getElementById('auditSearch')?.value || '').toLowerCase();
+                const selectedAction = (filterSelect?.value || '').toLowerCase();
+                const rows = data.audits.slice().reverse().filter(a=>{
+                    if (selectedAction && (a.action||'').toLowerCase() !== selectedAction) return false;
+                    if (!q) return true;
+                    return (a.ip||'').toLowerCase().includes(q) || (a.path||'').toLowerCase().includes(q) || JSON.stringify(a.details||{}).toLowerCase().includes(q)
+                }).map(a=>{
+                    const details = escapeHtml(JSON.stringify(a.details||{}));
+                    return `<tr class="hover:bg-gray-50"><td class="px-4 py-2">${new Date(a.timestamp).toLocaleString()}</td><td class="px-4 py-2 font-semibold">${escapeHtml(a.action)}</td><td class="px-4 py-2">${escapeHtml(a.ip||'')}</td><td class="px-4 py-2">${escapeHtml(a.path||'')}</td><td class="px-4 py-2"><pre class="text-xs whitespace-pre-wrap">${details}</pre></td></tr>`;
+                });
+                tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">No matching entries</td></tr>';
+            }).catch(e=>{tbody.innerHTML='<tr><td colspan="5" class="px-4 py-6 text-center text-red-500">Error fetching audits</td></tr>'; console.error(e);});
+        }
+
+        function exportAuditLogsAsExcel() {
+            fetch('/api/audit').then(r=>r.json()).then(data=>{
+                if (!data || !data.success || !Array.isArray(data.audits)) {
+                    alert('Failed to export audit logs');
+                    return;
+                }
+                
+                // Prepare CSV content
+                const headers = ['Timestamp', 'Action', 'IP', 'Path', 'Method', 'Details'];
+                const rows = data.audits.map(a => [
+                    new Date(a.timestamp).toLocaleString(),
+                    a.action || '',
+                    a.ip || '',
+                    a.path || '',
+                    a.method || '',
+                    JSON.stringify(a.details || {})
+                ]);
+                
+                // Create CSV string with proper quoting
+                const csvContent = [
+                    headers.map(h => `"${h}"`).join(','),
+                    ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+                ].join('\n');
+                
+                // Create blob and download
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `audit_logs_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                alert('Audit logs exported successfully!');
+            }).catch(e=>{
+                console.error(e);
+                alert('Failed to export audit logs');
+            });
+        }
+
+
+        window.addEventListener('load', function() {
+            if (localStorage.getItem('isAdmin') !== 'true') {
+                window.location.href = 'index.html';
+                return;
+            }
+            initDashboard();
+            // Auto-seed departments for existing users who lack one (so assignment works immediately)
+            seedDepartmentsIfMissing();
+            loadTickets();
+            loadClaims();
+            loadUsers();
+            loadChangeRightsUsers();
+        });
+
+        function initDashboard() {
+            const userName = localStorage.getItem('userName') || 'Admin';
+            const userEmail = localStorage.getItem('userEmail') || 'N/A';
+            document.getElementById('userNameDisplay').textContent = userName;
+            document.getElementById('infoName').textContent = userName;
+            document.getElementById('infoEmail').textContent = userEmail;
+            updateStats();
+        }
+
+        // Numeric auto-increment ID helper (shared)
+        function getNextId(key){
+            const next = JSON.parse(localStorage.getItem('nextIds') || '{}');
+            if (!next[key]) next[key] = 1;
+            const id = next[key]++;
+            localStorage.setItem('nextIds', JSON.stringify(next));
+            return String(id);
+        }
+
+        function updateStats() {
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const claims = JSON.parse(localStorage.getItem('claims') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+
+            document.getElementById('totalTickets').textContent = tickets.length;
+            document.getElementById('openTickets').textContent = tickets.filter(t => t.status === 'Open').length;
+            document.getElementById('progressTickets').textContent = tickets.filter(t => t.status === 'In Progress').length;
+            document.getElementById('totalUsers').textContent = employees.filter(e => e.type === 'user').length;
+            document.getElementById('resolvedMonth').textContent = tickets.filter(t => t.status === 'Resolved').length;
+            // pending claims
+            const pendingClaims = claims.filter(c => c.status === 'Pending').length;
+            const pendingEl = document.getElementById('pendingClaims');
+            if (pendingEl) pendingEl.textContent = pendingClaims;
+        }
+
+        function loadTickets() {
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const tbody = document.getElementById('ticketsList');
+            
+            if (tickets.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No tickets</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = tickets.map(ticket => {
+                const user = employees.find(e => e.email === ticket.email);
+                const displayName = user ? user.name : (ticket.name || ticket.email || 'Unknown');
+                const assignee = employees.find(e => e.id === ticket.assignedTo);
+                const assigneeName = assignee ? assignee.name : (ticket.assignedToName || 'Unassigned');
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 font-semibold">${ticket.id}</td>
+                        <td class="px-6 py-4">${assigneeName}</td>
+                        <td class="px-6 py-4">${displayName}</td>
+                        <td class="px-6 py-4">${ticket.subject || ticket.type}</td>
+                        <td class="px-6 py-4">${ticket.type}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded text-sm font-semibold ${getPriorityClass(ticket.priority)}">
+                                ${ticket.priority}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded text-sm font-semibold ${getStatusClass(ticket.status)}">
+                                ${ticket.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 space-x-2">
+                            <button onclick="viewTicketDetails('${ticket.id}')" class="text-blue-600 hover:underline text-sm font-semibold">View</button>
+                            <button onclick="openAdminModal('progress','${ticket.id}')" class="text-blue-600 hover:underline text-sm">Progress</button>
+                            <button onclick="openAdminModal('resolve','${ticket.id}')" class="text-green-600 hover:underline text-sm">Resolve</button>
+                            <button onclick="openAdminModal('close','${ticket.id}')" class="text-gray-600 hover:underline text-sm">Close</button>
+                            <button onclick="openAdminModal('comment','${ticket.id}')" class="text-gray-600 hover:underline text-sm">Comment</button>
+                            <button onclick="openAdminModal('reassign','${ticket.id}')" class="text-indigo-600 hover:underline text-sm">Reassign</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadClaims() {
+            const expenseClaims = JSON.parse(localStorage.getItem('expenseClaims') || '[]');
+            const workflows = JSON.parse(localStorage.getItem('approvalWorkflows') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const tbody = document.getElementById('claimsListAdmin');
+            
+            if (expenseClaims.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="px-6 py-4 text-center text-gray-500">No claims</td></tr>';
+                return;
+            }
+            
+            function fmt(d){ try{ return d ? new Date(d).toLocaleDateString() : ''; } catch(e){ return d||''; } }
+            
+            tbody.innerHTML = expenseClaims.map(claim => {
+                const user = employees.find(e => e.email === claim.email);
+                const displayName = user ? user.name : (claim.claimant || claim.email || 'Unknown');
+                const displayEmail = claim.email || '';
+                
+                // Find workflow for this claim
+                const workflow = workflows.find(wf => wf.requestId === claim.id);
+                let approvalStatus = 'SUBMITTED';
+                let approvalProgress = '';
+                
+                if (workflow) {
+                    approvalStatus = workflow.status;
+                    const currentStep = workflow.steps[workflow.currentStep];
+                    if (currentStep) {
+                        approvalProgress = `Awaiting: ${currentStep.role}`;
+                    }
+                }
+                
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 font-semibold">${claim.id}</td>
+                        <td class="px-6 py-4">${displayName}</td>
+                        <td class="px-6 py-4">${displayEmail}</td>
+                        <td class="px-6 py-4">${claim.type}</td>
+                        <td class="px-6 py-4">₦${parseFloat(claim.amount).toFixed(2)}</td>
+                        <td class="px-6 py-4">${fmt(claim.timestamp)}</td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm">
+                                <span class="px-2 py-1 rounded font-semibold ${approvalStatus === 'approved' ? 'bg-green-100 text-green-800' : approvalStatus === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">${approvalStatus.toUpperCase()}</span>
+                                <div class="text-xs text-gray-600 mt-1">${approvalProgress}</div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600">
+                            <button onclick="viewClaim('${claim.id}')" class="text-blue-600 hover:underline font-semibold">View</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function viewClaim(claimId) {
+            const expenseClaims = JSON.parse(localStorage.getItem('expenseClaims') || '[]');
+            const workflows = JSON.parse(localStorage.getItem('approvalWorkflows') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            
+            const claim = expenseClaims.find(c => c.id === claimId);
+            if (!claim) {
+                alert('Claim not found');
+                return;
+            }
+            
+            // Find workflow for this claim
+            const workflow = workflows.find(wf => wf.requestId === claim.id);
+            
+            // Format date
+            function fmt(d) { 
+                try { 
+                    return d ? new Date(d).toLocaleString() : '-'; 
+                } catch(e) { 
+                    return d || '-'; 
+                } 
+            }
+            
+            // Populate modal
+            document.getElementById('modalClaimId').textContent = claim.id;
+            document.getElementById('modalClaimDate').textContent = fmt(claim.timestamp);
+            document.getElementById('modalClaimant').textContent = claim.claimant || '-';
+            document.getElementById('modalClaimEmail').textContent = claim.email || '-';
+            document.getElementById('modalClaimType').textContent = claim.type || '-';
+            document.getElementById('modalClaimAmount').textContent = '₦' + parseFloat(claim.amount).toFixed(2);
+            document.getElementById('modalClaimDescription').textContent = claim.description || 'No description';
+            
+            // Show approval status
+            let approvalStatus = 'SUBMITTED';
+            if (workflow) {
+                approvalStatus = workflow.status;
+            }
+            
+            const statusClass = approvalStatus === 'approved' ? 'bg-green-100 text-green-800' : 
+                               approvalStatus === 'rejected' ? 'bg-red-100 text-red-800' : 
+                               'bg-yellow-100 text-yellow-800';
+            document.getElementById('modalApprovalStatus').className = 'px-3 py-2 rounded font-semibold inline-block ' + statusClass;
+            document.getElementById('modalApprovalStatus').textContent = approvalStatus.toUpperCase();
+            
+            // Show approval progress
+            if (workflow) {
+                const progressHtml = workflow.steps.map((step, idx) => {
+                    const isCurrentStep = workflow.currentStep === idx;
+                    const icon = step.status === 'approved' ? '✅' : 
+                                step.status === 'rejected' ? '❌' : 
+                                step.status === 'pending' ? '⏳' : '⏸️';
+                    const bgColor = step.status === 'approved' ? 'bg-green-50' : 
+                                   step.status === 'rejected' ? 'bg-red-50' : 
+                                   isCurrentStep ? 'bg-yellow-50' : 'bg-gray-50';
+                    
+                    return `
+                        <div class="p-3 rounded border ${bgColor}">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-lg">${icon}</span>
+                                <span class="font-semibold">${step.stepId}</span>
+                                <span class="text-sm text-gray-600">(${step.role})</span>
+                            </div>
+                            <div class="text-sm text-gray-700">Status: <span class="font-semibold">${step.status}</span></div>
+                            ${step.approvedBy ? `<div class="text-sm text-gray-600">Approved by: ${step.approvedBy}</div>` : ''}
+                            ${step.approvedAt ? `<div class="text-xs text-gray-500">${fmt(step.approvedAt)}</div>` : ''}
+                            ${step.rejectionReason ? `<div class="text-sm text-red-700 mt-1">Rejection: ${step.rejectionReason}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+                document.getElementById('modalApprovalProgress').innerHTML = progressHtml;
+            } else {
+                document.getElementById('modalApprovalProgress').innerHTML = '<p class="text-gray-500">No workflow found</p>';
+            }
+            
+            // Show modal
+            document.getElementById('claimModal').classList.remove('hidden');
+        }
+        
+        function closeClaimModal() {
+            document.getElementById('claimModal').classList.add('hidden');
+        }
+
+        function adminCommentTicket(ticketId){
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const t = tickets.find(x=>x.id===ticketId);
+            if(!t) { alert('Ticket not found'); return; }
+            const actorId = localStorage.getItem('userId');
+            const actor = employees.find(e=>e.id===actorId) || { name: localStorage.getItem('userName') };
+            const note = prompt('Admin comment:');
+            if(!note) return;
+            t.history = t.history || [];
+            t.history.push({ action: 'comment', by: actorId, byName: actor.name, at: new Date().toISOString(), notes: note });
+            localStorage.setItem('tickets', JSON.stringify(tickets));
+            try { pushSentEmail(t.email, 'Admin comment on ticket '+t.id, note); } catch(e){}
+            loadTickets();
+            alert('Comment added.');
+        }
+
+        function reassignTicket(ticketId){
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const t = tickets.find(x=>x.id===ticketId);
+            if(!t) { alert('Ticket not found'); return; }
+            const list = employees.map(e=> `${e.id}: ${e.name} (${e.email}) [${e.department||''}]`).join('\n');
+            const pick = prompt('Choose assignee by entering ID or email:\n\n' + list);
+            if(!pick) return;
+            let assignee = employees.find(e=>e.id===pick) || employees.find(e=> (e.email||'').toLowerCase() === pick.toLowerCase());
+            if(!assignee) { alert('Assignee not found'); return; }
+            t.assignedTo = assignee.id;
+            t.assignedToName = assignee.name;
+            t.assignedDept = assignee.department || t.department || '';
+            t.assignedAt = new Date().toISOString();
+            t.history = t.history || [];
+            t.history.push({ action: 'reassigned', by: localStorage.getItem('userId'), byName: localStorage.getItem('userName'), at: new Date().toISOString(), notes: 'Reassigned to '+assignee.name });
+            localStorage.setItem('tickets', JSON.stringify(tickets));
+            try { pushSentEmail(assignee.email, 'Ticket assigned: '+t.id, 'You were assigned ticket '+t.id); } catch(e){}
+            loadTickets();
+            alert('Ticket reassigned to ' + assignee.name);
+        }
+
+        function reopenTicket(ticketId){
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const t = tickets.find(x=>x.id===ticketId);
+            if(!t) { alert('Ticket not found'); return; }
+            const reason = prompt('Reason for reopening (optional):');
+            t.status = 'Open';
+            t.history = t.history || [];
+            t.history.push({ action: 'reopened', by: localStorage.getItem('userId'), byName: localStorage.getItem('userName'), at: new Date().toISOString(), notes: reason || '' });
+            localStorage.setItem('tickets', JSON.stringify(tickets));
+            loadTickets();
+            alert('Ticket reopened.');
+        }
+
+        // Users management with backend API
+        function showNewUserForm(){
+            document.getElementById('userForm').reset();
+            document.getElementById('userEditId').value = '';
+            document.getElementById('formTitle').textContent = 'Create New User';
+            document.getElementById('userFormSubmitBtn').textContent = 'Create User';
+            document.getElementById('userPasswordInput').placeholder = 'Default: Password123!';
+            document.getElementById('newUserForm').classList.remove('hidden');
+        }
+        function hideNewUserForm(){ 
+            document.getElementById('newUserForm').classList.add('hidden'); 
+            document.getElementById('userForm').reset();
+        }
+
+        async function loadUsers(){
+            const tbody = document.getElementById('usersList');
+            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Loading...</td></tr>';
+            try {
+                const res = await fetch('/api/users');
+                const data = await res.json();
+                if (!data || !data.success || !Array.isArray(data.users)) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-red-500">Failed to load users</td></tr>';
+                    return;
+                }
+                if (data.users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No users</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.users.map(e => `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 font-semibold">${escapeHtml(String(e.id))}</td>
+                        <td class="px-6 py-4">${escapeHtml(e.full_name || '')}</td>
+                        <td class="px-6 py-4">${escapeHtml(e.email || '')}</td>
+                        <td class="px-6 py-4">${escapeHtml(e.department || '')}</td>
+                        <td class="px-6 py-4">${escapeHtml(e.role || 'user')}</td>
+                        <td class="px-6 py-4 space-x-2">
+                            <button onclick="editUser('${e.id}')" class="text-blue-600 hover:underline text-sm">Edit</button>
+                            <button onclick="deleteUser('${e.id}')" class="text-red-600 hover:underline text-sm">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error(e);
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-red-500">Error loading users</td></tr>';
+            }
+        }
+
+        async function editUser(id){
+            try {
+                const res = await fetch('/api/users');
+                const data = await res.json();
+                const user = data.users.find(u => u.id === parseInt(id));
+                if (!user) { alert('User not found'); return; }
+                document.getElementById('userFullName').value = user.full_name || '';
+                document.getElementById('userEmailInput').value = user.email || '';
+                document.getElementById('userUsernameInput').value = user.username || '';
+                document.getElementById('userDeptInput').value = user.department || '';
+                document.getElementById('userTypeInput').value = user.role || 'Admin';
+                document.getElementById('userPasswordInput').value = '';
+                document.getElementById('userPasswordInput').placeholder = '(Leave blank to keep current password)';
+                document.getElementById('userEditId').value = user.id;
+                document.getElementById('formTitle').textContent = `Update User: ${user.full_name} (${user.email})`;
+                document.getElementById('userFormSubmitBtn').textContent = 'Update User';
+                document.getElementById('newUserForm').classList.remove('hidden');
+            } catch (e) {
+                console.error(e);
+                alert('Failed to load user');
+            }
+        }
+
+        async function deleteUser(id){
+            if (!confirm('Delete user ' + id + '?')) return;
+            try {
+                const res = await fetch('/api/users/' + id, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    alert('User deleted');
+                    loadUsers();
+                    updateStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Failed to delete user');
+            }
+        }
+
+        async function seedUsersFromBackend(){
+            if (!confirm('This will seed initial users from the system. Continue?')) return;
+            try {
+                const res = await fetch('/api/seed-users', { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    alert(data.message);
+                    loadUsers();
+                    updateStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Failed to seed users');
+            }
+        }
+
+        document.getElementById('userForm').addEventListener('submit', async function(e){
+            e.preventDefault();
+            const idField = document.getElementById('userEditId').value;
+            const fullName = document.getElementById('userFullName').value.trim();
+            const email = document.getElementById('userEmailInput').value.trim().toLowerCase();
+            const username = document.getElementById('userUsernameInput').value.trim() || email.split('@')[0];
+            const department = document.getElementById('userDeptInput').value.trim();
+            const role = document.getElementById('userTypeInput').value.trim();
+            const password = document.getElementById('userPasswordInput').value.trim();
+            
+            const userObj = { full_name: fullName, email, username, department, role };
+            if (password) userObj.password = password;
+            if (idField) userObj.id = parseInt(idField);
+            
+            try {
+                const res = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userObj)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert((idField ? 'User updated' : 'User created') + '!');
+                    hideNewUserForm();
+                    this.reset();
+                    loadUsers();
+                    updateStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Failed to save user');
+            }
+        });
+
+        function resetUserPassword(id) {
+            let employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const u = employees.find(x => x.id === id);
+            if (!u) {
+                alert('User not found');
+                return;
+            }
+            const newPass = 'Welcome@123';
+            u.password = newPass;
+            u.passwordResetAt = new Date().toISOString();
+            // Force the user to change password at next login
+            u.mustChangePassword = true;
+            localStorage.setItem('employees', JSON.stringify(employees));
+            loadUsers();
+            updateStats();
+
+            // Save a sent-email record for auditing / inbox simulation
+            const sent = JSON.parse(localStorage.getItem('sentEmails') || '[]');
+            const subject = 'Your Onit MFB temporary password';
+            const body = `Hello ${u.name || ''},%0D%0A%0D%0AYour password has been reset by the administrator.%0D%0ATemporary password: ${newPass}%0D%0AYou will be required to change this password at your next login.%0D%0A%0D%0ARegards,%0D%0AOnit MFB Admin`;
+            sent.push({ to: u.email, subject: subject, body: decodeURIComponent(body), sentAt: new Date().toISOString() });
+            localStorage.setItem('sentEmails', JSON.stringify(sent));
+
+            // Try opening the user's default mail client with the notification (mailto)
+            try {
+                window.open(`mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent(subject)}&body=${body}`);
+            } catch (e) {
+                // ignore
+            }
+
+            alert('Password for ' + (u.name || u.email) + ' has been reset to:\n' + newPass + '\nAn email notification was created. Advise the user to change it after login.');
+        }
+
+        // Seed random departments for users who do not have one (for testing)
+        function seedDepartments(){
+            const departments = ['IT','Finance','HR','Support','Operations'];
+            let employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            if(!employees || employees.length===0){ alert('No users to seed.'); return; }
+            employees = employees.map(e => {
+                if(!e.department || (e.department||'').trim()===''){
+                    e.department = departments[Math.floor(Math.random()*departments.length)];
+                }
+                return e;
+            });
+            localStorage.setItem('employees', JSON.stringify(employees));
+            loadUsers();
+            updateStats();
+            alert('Departments seeded for users without departments.');
+        }
+
+        // Assign departments only to users missing a department (no alert)
+        function seedDepartmentsIfMissing(){
+            const departments = ['IT','Finance','HR','Support','Operations'];
+            let employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            if(!employees || employees.length===0) return;
+            let changed = false;
+            employees = employees.map(e => {
+                if(!e.department || (e.department||'').trim()===''){
+                    if ((e.type||'').toLowerCase() === 'admin') e.department = 'Operations';
+                    else e.department = departments[Math.floor(Math.random()*departments.length)];
+                    changed = true;
+                }
+                return e;
+            });
+            if (changed) {
+                localStorage.setItem('employees', JSON.stringify(employees));
+            }
+        }
+
+        function getPriorityClass(priority) {
+            const classes = {
+                'Critical': 'bg-red-200 text-red-800',
+                'High': 'bg-orange-200 text-orange-800',
+                'Medium': 'bg-yellow-200 text-yellow-800',
+                'Low': 'bg-green-200 text-green-800'
+            };
+            return classes[priority] || 'bg-gray-200 text-gray-800';
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'Open': 'bg-blue-200 text-blue-800',
+                'In Progress': 'bg-purple-200 text-purple-800',
+                'Resolved': 'bg-green-200 text-green-800',
+                'Closed': 'bg-gray-200 text-gray-800'
+            };
+            return classes[status] || 'bg-gray-200 text-gray-800';
+        }
+
+        function getRequestStatusClass(status) {
+            const classes = {
+                'Pending': 'bg-yellow-200 text-yellow-800',
+                'Approved': 'bg-green-200 text-green-800',
+                'Rejected': 'bg-red-200 text-red-800'
+            };
+            return classes[status] || 'bg-gray-200 text-gray-800';
+        }
+        
+        // ===== CHANGE OF RIGHTS FUNCTIONS =====
+        function loadChangeRightsUsers() {
+            const userSelect = document.getElementById('changeRightsUser');
+            
+            // Fetch real users from backend
+            fetch('/api/users').then(r => r.json()).then(data => {
+                if (data && data.success && Array.isArray(data.users)) {
+                    const html = data.users.map(u => `<option value="${u.email}">${u.full_name} (Current: ${u.role})</option>`).join('');
+                    userSelect.innerHTML = '<option value="">Select user...</option>' + html;
+                } else {
+                    userSelect.innerHTML = '<option value="">No users</option>';
+                }
+            }).catch(e => {
+                console.warn('[RIGHTS] Failed to load users', e);
+                userSelect.innerHTML = '<option value="">No users</option>';
+            });
+            
+            loadUserRolesList();
+            loadRoleChangeHistory();
+        }
+        
+        function loadUserRolesList() {
+            // Fetch users from backend to show current roles
+            fetch('/api/users').then(r => r.json()).then(data => {
+                if (data && data.success && Array.isArray(data.users)) {
+                    if (data.users.length === 0) {
+                        document.getElementById('userRolesList').innerHTML = '<p class="text-gray-500">No users found</p>';
+                    } else {
+                        document.getElementById('userRolesList').innerHTML = data.users.map(u => `
+                            <div class="p-3 bg-gray-50 rounded border border-gray-200">
+                                <p class="font-semibold text-gray-800">${u.full_name}</p>
+                                <p class="text-sm text-gray-600">${u.email}</p>
+                                <p class="text-sm mt-2"><strong>Role:</strong> <span class="inline-block px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">${u.role}</span></p>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    document.getElementById('userRolesList').innerHTML = '<p class="text-gray-500">Failed to load users</p>';
+                }
+            }).catch(e => {
+                console.warn('[RIGHTS] Failed to load users', e);
+                document.getElementById('userRolesList').innerHTML = '<p class="text-gray-500">Failed to load users</p>';
+            });
+        }
+        
+        function loadRoleChangeHistory() {
+            const roleChanges = JSON.parse(localStorage.getItem('roleChangeHistory') || '[]');
+            const history = roleChanges.sort((a, b) => new Date(b.changedAt) - new Date(a.changedAt));
+            
+            if (history.length === 0) {
+                document.getElementById('roleChangeHistoryTable').innerHTML = '<tr><td colspan="4" class="px-4 py-2 text-center text-gray-500">No role changes yet</td></tr>';
+            } else {
+                document.getElementById('roleChangeHistoryTable').innerHTML = history.map(change => `
+                    <tr>
+                        <td class="px-4 py-2">${change.userEmail}</td>
+                        <td class="px-4 py-2"><span class="inline-block px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-semibold">${change.newRole}</span></td>
+                        <td class="px-4 py-2">${new Date(change.changedAt).toLocaleString()}</td>
+                        <td class="px-4 py-2">${change.changedBy}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        // Department field is kept for reference but hidden since HOD roles are now department-specific
+        
+        document.getElementById('changeRightsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userEmail = document.getElementById('changeRightsUser').value;
+            const newRole = document.getElementById('changeRightsRole').value;
+            const adminEmail = localStorage.getItem('adminEmail') || 'Admin';
+            
+            if (!userEmail || !newRole) {
+                alert('Please select both user and role');
+                return;
+            }
+            
+            // Send to backend to update database
+            const body = { email: userEmail, role: newRole };
+            
+            fetch('/api/users/update-role', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            }).then(r => {
+                if (!r.ok) throw new Error('Server error: ' + r.status);
+                return r.json();
+            }).then(data => {
+                if (data.success) {
+                    // Record the change in history
+                    const roleChanges = JSON.parse(localStorage.getItem('roleChangeHistory') || '[]');
+                    roleChanges.push({
+                        id: 'RC-' + Date.now(),
+                        userEmail,
+                        newRole,
+                        changedAt: new Date().toISOString(),
+                        changedBy: adminEmail
+                    });
+                    localStorage.setItem('roleChangeHistory', JSON.stringify(roleChanges));
+                    
+                    alert(`Role assigned successfully! ${userEmail} is now a ${newRole}`);
+                    this.reset();
+                    loadChangeRightsUsers();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to assign role'));
+                }
+            }).catch(e => {
+                console.error('[ERROR] Role assignment failed:', e);
+                alert('Error: ' + e.message);
+            });
+        });
+
+        // Ticket Details Modal
+        function viewTicketDetails(ticketId) {
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const ticket = tickets.find(t => t.id === ticketId);
+            
+            if (!ticket) {
+                alert('Ticket not found');
+                return;
+            }
+
+            const creator = employees.find(e => e.email === ticket.email);
+            const assignee = employees.find(e => e.id === ticket.assignedTo);
+            
+            let modal = document.getElementById('ticketDetailsModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'ticketDetailsModal';
+                modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                        <div class="sticky top-0 bg-gray-800 text-white p-6 flex justify-between items-center">
+                            <h2 class="text-2xl font-bold">Ticket Details</h2>
+                            <button onclick="document.getElementById('ticketDetailsModal').style.display='none'" class="text-2xl hover:text-gray-300">×</button>
+                        </div>
+                        <div id="ticketDetailsContent" class="p-6"></div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+
+            let historyHtml = '';
+            if (ticket.history && ticket.history.length > 0) {
+                historyHtml = `
+                    <div class="mt-6 pt-6 border-t">
+                        <h3 class="text-lg font-bold mb-4 text-gray-800">Activity History</h3>
+                        <div class="space-y-3">
+                            ${ticket.history.map(h => `
+                                <div class="bg-gray-50 p-3 rounded border-l-4 border-blue-500">
+                                    <p class="font-semibold text-gray-800">${h.action.charAt(0).toUpperCase() + h.action.slice(1)}</p>
+                                    <p class="text-sm text-gray-600">By: ${h.byName}</p>
+                                    ${h.notes ? `<p class="text-sm text-gray-700 mt-1"><strong>Notes:</strong> ${h.notes}</p>` : ''}
+                                    <p class="text-xs text-gray-500 mt-1">${new Date(h.at).toLocaleString()}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('ticketDetailsContent').innerHTML = `
+                <div class="space-y-6">
+                    <!-- Header Info -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Ticket ID</p>
+                            <p class="text-xl font-bold text-gray-800">${ticket.id}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">Status</p>
+                            <p class="inline-block px-3 py-1 rounded-full text-sm font-semibold ${getStatusClass(ticket.status)}">${ticket.status}</p>
+                        </div>
+                    </div>
+
+                    <!-- Subject & Type -->
+                    <div>
+                        <p class="text-gray-500 text-sm">Subject</p>
+                        <p class="text-lg font-semibold text-gray-800">${ticket.subject || 'N/A'}</p>
+                    </div>
+
+                    <!-- Priority & Created Date -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Priority</p>
+                            <p class="inline-block px-3 py-1 rounded text-sm font-semibold ${getPriorityClass(ticket.priority)}">${ticket.priority || 'Low'}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">Created Date</p>
+                            <p class="text-gray-800">${ticket.createdDate || new Date(ticket.timestamp).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+
+                    <!-- Creator & Assignee -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded border border-blue-200">
+                            <p class="text-gray-500 text-sm font-semibold">Created By</p>
+                            <p class="font-semibold text-gray-800">${creator ? creator.name : ticket.name}</p>
+                            <p class="text-sm text-gray-600">${ticket.email}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded border border-green-200">
+                            <p class="text-gray-500 text-sm font-semibold">Assigned To</p>
+                            <p class="font-semibold text-gray-800">${assignee ? assignee.name : 'Unassigned'}</p>
+                            ${assignee ? `<p class="text-sm text-gray-600">${assignee.email}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Department -->
+                    <div>
+                        <p class="text-gray-500 text-sm">Department</p>
+                        <p class="text-gray-800 font-semibold">${ticket.department || 'General'}</p>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <p class="text-gray-500 text-sm mb-2">Description</p>
+                        <div class="bg-gray-50 p-4 rounded border border-gray-200">
+                            <p class="text-gray-800 whitespace-pre-wrap">${ticket.description || 'No description provided'}</p>
+                        </div>
+                    </div>
+
+                    <!-- Resolution Notes -->
+                    ${ticket.resolutionNotes ? `
+                        <div>
+                            <p class="text-gray-500 text-sm mb-2">Resolution Notes</p>
+                            <div class="bg-yellow-50 p-4 rounded border border-yellow-200">
+                                <p class="text-gray-800 whitespace-pre-wrap">${ticket.resolutionNotes}</p>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Status Timeline -->
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        ${ticket.createdAt ? `
+                            <div class="bg-blue-50 p-3 rounded">
+                                <p class="text-xs text-gray-600">Submitted</p>
+                                <p class="text-sm font-semibold text-blue-600">${new Date(ticket.createdAt).toLocaleDateString()}</p>
+                            </div>
+                        ` : ''}
+                        ${ticket.resolvedAt ? `
+                            <div class="bg-yellow-50 p-3 rounded">
+                                <p class="text-xs text-gray-600">Resolved</p>
+                                <p class="text-sm font-semibold text-yellow-600">${new Date(ticket.resolvedAt).toLocaleDateString()}</p>
+                            </div>
+                        ` : ''}
+                        ${ticket.closedAt ? `
+                            <div class="bg-green-50 p-3 rounded">
+                                <p class="text-xs text-gray-600">Closed</p>
+                                <p class="text-sm font-semibold text-green-600">${new Date(ticket.closedAt).toLocaleDateString()}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    ${historyHtml}
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('ticketDetailsModal');
+            if (modal && event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // ===== LEAVE MANAGEMENT FUNCTIONS =====
+        function calculateLeaveDays(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            return Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+        }
+
+        function loadLeaveRequests() {
+            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            
+            // Filter for stage 1 requests (HOD approved, awaiting Admin decision)
+            const pendingRequests = leaveRequests.filter(r => r.stage === 1);
+            
+            const tbody = document.getElementById('leaveRequestsList');
+            if (!tbody) return;
+            
+            if (pendingRequests.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="px-6 py-4 text-center text-gray-500">No pending leave requests</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = pendingRequests.map(request => {
+                const employee = employees.find(e => e.id === request.userId);
+                const days = calculateLeaveDays(request.startDate, request.endDate);
+                const hodName = request.hodApprovedBy || 'N/A';
+                
+                return `
+                    <tr>
+                        <td class="px-6 py-4 text-sm font-semibold">${request.id}</td>
+                        <td class="px-6 py-4 text-sm">${employee?.name || 'Unknown'}</td>
+                        <td class="px-6 py-4 text-sm">${request.department || 'N/A'}</td>
+                        <td class="px-6 py-4 text-sm">${request.leaveType || 'N/A'}</td>
+                        <td class="px-6 py-4 text-sm">${new Date(request.startDate).toLocaleDateString()}</td>
+                        <td class="px-6 py-4 text-sm">${new Date(request.endDate).toLocaleDateString()}</td>
+                        <td class="px-6 py-4 text-sm font-semibold">${days}</td>
+                        <td class="px-6 py-4 text-sm">${hodName}</td>
+                        <td class="px-6 py-4 text-sm"><span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-semibold">Pending</span></td>
+                        <td class="px-6 py-4 text-sm space-x-2">
+                            <button onclick="approveLeaveAdmin('${request.id}')" class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded text-xs font-semibold">Approve</button>
+                            <button onclick="rejectLeaveAdmin('${request.id}')" class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-xs font-semibold">Reject</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function approveLeaveAdmin(leaveId) {
+            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
+            const request = leaveRequests.find(r => r.id === leaveId);
+            
+            if (!request) {
+                alert('Leave request not found');
+                return;
+            }
+            
+            // Update leave request: stage 1 -> stage 2 (completed)
+            request.stage = 2;
+            request.status = 'Approved';
+            request.adminApprovedAt = new Date().toISOString();
+            request.adminApprovedBy = localStorage.getItem('userName') || 'Admin';
+            
+            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
+            
+            alert(`Leave request ${leaveId} has been approved!`);
+            loadLeaveRequests();
+            
+            // Optional: Send notification to employee
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const employee = employees.find(e => e.id === request.userId);
+            if (employee?.email) {
+                const subject = 'Leave Request Approved';
+                const body = \`Your leave request for \${request.startDate} to \${request.endDate} has been approved by Admin.\`;
+                pushSentEmail(employee.email, subject, body);
+            }
+        }
+
+        function rejectLeaveAdmin(leaveId) {
+            const reason = prompt('Please provide rejection reason:');
+            if (reason === null) return; // User cancelled
+            
+            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
+            const request = leaveRequests.find(r => r.id === leaveId);
+            
+            if (!request) {
+                alert('Leave request not found');
+                return;
+            }
+            
+            // Update leave request: stage 1 -> rejected
+            request.stage = -1;
+            request.status = 'Rejected by Admin';
+            request.adminRejectedAt = new Date().toISOString();
+            request.adminRejectedBy = localStorage.getItem('userName') || 'Admin';
+            request.rejectionReason = reason;
+            
+            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
+            
+            alert(\`Leave request \${leaveId} has been rejected.\`);
+            loadLeaveRequests();
+            
+            // Optional: Send notification to employee and HOD
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const employee = employees.find(e => e.id === request.userId);
+            if (request.hodEmail) {
+                const subject2 = 'Leave Request Rejected by Admin';
+                const body2 = `The leave request from ${employee?.name || request.userEmail} (${request.startDate} - ${request.endDate}) was rejected by Admin. Reason: ${reason}`;
+                pushSentEmail(request.hodEmail, subject2, body2);
+            }
+            if (employee?.email) {
+                const subject = 'Leave Request Rejected';
+                const body = \`Your leave request for \${request.startDate} to \${request.endDate} has been rejected. Reason: \${reason}\`;
+                pushSentEmail(employee.email, subject, body);
+            }
+        }
+
+        // Load leave requests when switching to leave section
+        document.addEventListener('switchedToSection', function(e) {
+            if (e.detail === 'leave') {
+                loadLeaveRequests();
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

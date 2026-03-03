@@ -1,0 +1,41 @@
+{
+  "name": "maisha-bank-automation",
+  "version": "1.0.0",
+  "description": "Maisha Bank Automation System with Email Notifications",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "http-proxy-middleware": "^3.0.5",
+    "nodemailer": "^6.10.1",
+    "pdfkit": "^0.17.2",
+    "pg": "^8.18.0",
+    "puppeteer": "^24.37.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [
+    "banking",
+    "automation",
+    "email",
+    "notifications"
+  ],
+  "author": "Maisha Bank",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kavesh2000/Onitticketingsystem.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Kavesh2000/Onitticketingsystem/issues"
+  },
+  "homepage": "https://github.com/Kavesh2000/Onitticketingsystem#readme"
+}
