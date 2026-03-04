@@ -141,6 +141,10 @@
                     <span class="text-4xl mr-3">🔐</span>
                     <span class="font-semibold text-gray-800">Admin</span>
                 </button>
+                <button data-portal="legal" class="portal-card flex items-center justify-center p-6 bg-white rounded-lg shadow hover:shadow-lg transition">
+                    <span class="text-4xl mr-3">⚖️</span>
+                    <span class="font-semibold text-gray-800">Legal</span>
+                </button>
             </div>
         </div>
         
@@ -268,56 +272,115 @@
 
         function populateCustomerServiceUsers() {
             const sel = document.getElementById('userEmail');
-            if (!sel) return;
-            fetch('/api/users').then(r => r.json()).then(data => {
-                const users = (data.users || []).filter(u => ((u.department || '').toLowerCase() === 'customer service' || (u.department || '').toLowerCase() === 'customer'));
-                if (users.length === 0) {
-                    const employees = JSON.parse(localStorage.getItem('employees') || '[]').filter(e => (e.department || '').toLowerCase() === 'customer service');
-                    if (employees.length > 0) {
-                        sel.innerHTML = '<option value="">Select user...</option>' + employees.map(u => `<option value="${u.email}">${u.email}</option>`).join('');
+            if (!sel) {
+                console.error('[USERS] User email select not found');
+                return;
+            }
+
+            console.log('[USERS] Loading Customer Service users...');
+            
+            fetch('/api/users')
+                .then(r => {
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    return r.json();
+                })
+                .then(data => {
+                    const users = (data.users || []).filter(u => 
+                        ((u.department || '').toLowerCase() === 'customer service' || (u.department || '').toLowerCase() === 'customer')
+                    );
+                    
+                    if (users.length === 0) {
+                        console.log('[USERS] No API users found, trying localStorage');
+                        const employees = JSON.parse(localStorage.getItem('employees') || '[]').filter(e => 
+                            (e.department || '').toLowerCase() === 'customer service'
+                        );
+                        if (employees.length > 0) {
+                            console.log('[USERS] Found', employees.length, 'employees in localStorage');
+                            sel.innerHTML = '<option value="">Select user...</option>' + 
+                                employees.map(u => `<option value="${u.email}">${u.name} (${u.email})</option>`).join('');
+                            return;
+                        }
+                        sel.innerHTML = '<option value="">No customer service users found</option>';
+                        console.warn('[USERS] No users available');
                         return;
                     }
-                    sel.innerHTML = '<option value="">No customer service users</option>';
-                    return;
-                }
-                sel.innerHTML = '<option value="">Select user...</option>' + users.map(u => `<option value="${u.email}">${u.email}</option>`).join('');
-            }).catch(err => {
-                const employees = JSON.parse(localStorage.getItem('employees') || '[]').filter(e => (e.department || '').toLowerCase() === 'customer service');
-                if (employees.length > 0) {
-                    sel.innerHTML = '<option value="">Select user...</option>' + employees.map(u => `<option value="${u.email}">${u.email}</option>`).join('');
-                } else {
-                    sel.innerHTML = '<option value="">No users</option>';
-                }
-            });
+                    
+                    console.log('[USERS] Found', users.length, 'API users');
+                    sel.innerHTML = '<option value="">Select user...</option>' + 
+                        users.map(u => `<option value="${u.email}">${u.full_name || u.name} (${u.email})</option>`).join('');
+                })
+                .catch(err => {
+                    console.warn('[USERS] API load failed, falling back to localStorage:', err.message);
+                    const employees = JSON.parse(localStorage.getItem('employees') || '[]').filter(e => 
+                        (e.department || '').toLowerCase() === 'customer service'
+                    );
+                    if (employees.length > 0) {
+                        console.log('[USERS] Fallback: Found', employees.length, 'employees');
+                        sel.innerHTML = '<option value="">Select user...</option>' + 
+                            employees.map(u => `<option value="${u.email}">${u.name} (${u.email})</option>`).join('');
+                    } else {
+                        sel.innerHTML = '<option value="">No users available</option>';
+                    }
+                });
         }
 
         function setupPortalSelection() {
             const portalGrid = document.getElementById('portalGrid');
             const backFromUserBtn = document.getElementById('backFromUserBtn');
             const backFromAdminBtn = document.getElementById('backFromAdminBtn');
+            const userLoginForm = document.getElementById('userLoginFormEl');
+            const adminLoginForm = document.getElementById('adminLoginFormEl');
 
-            portalGrid.addEventListener('click', (e) => {
-                const btn = e.target.closest('button[data-portal]');
-                if (!btn) return;
-                const val = btn.getAttribute('data-portal');
-                if (val === 'user') return showUserLogin();
-                if (val === 'admin') return showAdminLogin();
-                window.location.href = `${val}.html`;
-            });
+            // Attach portal grid listener with null check
+            if (portalGrid) {
+                console.log('[PORTAL] Attaching click listener to portal grid');
+                portalGrid.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-portal]');
+                    if (!btn) return;
+                    const val = btn.getAttribute('data-portal');
+                    console.log('[PORTAL] Clicked portal:', val);
+                    if (val === 'user') return showUserLogin();
+                    if (val === 'admin') return showAdminLogin();
+                    window.location.href = `${val}.html`;
+                });
+            } else {
+                console.error('[PORTAL] Portal grid not found!');
+            }
+
+            // Attach leave button listener with null check
             const leaveBtn = document.getElementById('leavePortalBtn');
             if (leaveBtn) {
+                console.log('[LEAVE] Attaching click listener to leave button');
                 leaveBtn.addEventListener('click', () => {
-                    // navigate to leave system on port 3001
-                    window.location.href = 'http://localhost:30013001';
+                    console.log('[LEAVE] Navigating to leave system');
+                    window.location.href = 'http://localhost:3001';
                 });
             }
 
-            backFromUserBtn.addEventListener('click', () => showPortalSelect());
-            backFromAdminBtn.addEventListener('click', () => showPortalSelect());
+            // Back buttons with null checks
+            if (backFromUserBtn) {
+                backFromUserBtn.addEventListener('click', () => showPortalSelect());
+            }
+            if (backFromAdminBtn) {
+                backFromAdminBtn.addEventListener('click', () => showPortalSelect());
+            }
 
-            // Setup login forms
-            document.getElementById('userLoginFormEl').addEventListener('submit', handleUserLogin);
-            document.getElementById('adminLoginFormEl').addEventListener('submit', handleAdminLogin);
+            // Login forms with null checks
+            if (userLoginForm) {
+                console.log('[LOGIN] Attaching submit listener to user login form');
+                userLoginForm.addEventListener('submit', handleUserLogin);
+            } else {
+                console.error('[LOGIN] User login form not found!');
+            }
+
+            if (adminLoginForm) {
+                console.log('[LOGIN] Attaching submit listener to admin login form');
+                adminLoginForm.addEventListener('submit', handleAdminLogin);
+            } else {
+                console.error('[LOGIN] Admin login form not found!');
+            }
+
+            console.log('[PORTAL] Setup complete');
         }
 
         function showPortalSelect() {
@@ -342,22 +405,35 @@
 
         function handleUserLogin(e) {
             e.preventDefault();
+            const msgEl = document.getElementById('userLoginMessage');
             const email = (document.getElementById('userEmail').value || '').trim().toLowerCase();
             const pass = document.getElementById('userPassword').value;
 
             if (!email) {
-                document.getElementById('userLoginMessage').textContent = 'Please enter your email';
+                msgEl.textContent = 'Please select your email';
                 return;
             }
+            if (!pass) {
+                msgEl.textContent = 'Please enter your password';
+                return;
+            }
+
+            // Show loading state
+            msgEl.textContent = 'Logging in...';
+            msgEl.style.color = '#666';
 
             // Authenticate via backend
             fetch('/api/auth', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email, password: pass })
-            }).then(r => r.json()).then(data => {
+            }).then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            }).then(data => {
                 if (!data || !data.success) {
-                    document.getElementById('userLoginMessage').textContent = (data && data.message) ? data.message : 'Invalid credentials';
+                    msgEl.style.color = '#dc2626';
+                    msgEl.textContent = (data && data.message) ? data.message : 'Invalid email or password';
                     return;
                 }
 
@@ -368,17 +444,38 @@
                 localStorage.setItem('userDept', u.department || 'Unknown');
                 localStorage.setItem('isAdmin', (u.role || '').toLowerCase() === 'admin' ? 'true' : 'false');
 
-                window.location.href = 'system-clean.html';
+                console.log('[LOGIN] User logged in:', u.email);
+                msgEl.style.color = '#059669';
+                msgEl.textContent = 'Login successful! Redirecting...';
+                
+                setTimeout(() => {
+                    window.location.href = 'system-clean.html';
+                }, 500);
             }).catch(err => {
-                console.error('[AUTH] Login failed', err);
-                document.getElementById('userLoginMessage').textContent = 'Login error';
+                console.error('[AUTH] Login failed:', err);
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = 'Connection error: ' + (err.message || 'Please try again');
             });
         }
 
         function handleAdminLogin(e) {
             e.preventDefault();
+            const msgEl = document.getElementById('adminLoginMessage');
             const username = (document.getElementById('adminUsername').value || '').trim();
             const pass = document.getElementById('adminPassword').value;
+
+            if (!username) {
+                msgEl.textContent = 'Please enter username or email';
+                return;
+            }
+            if (!pass) {
+                msgEl.textContent = 'Please enter password';
+                return;
+            }
+
+            // Show loading state
+            msgEl.textContent = 'Logging in...';
+            msgEl.style.color = '#666';
 
             // Use backend auth; if username contains @ treat as email, otherwise try admin@maishabank.com
             const email = username.includes('@') ? username : 'admin@maishabank.com';
@@ -387,9 +484,13 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: email, password: pass })
-            }).then(r => r.json()).then(data => {
+            }).then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            }).then(data => {
                 if (!data || !data.success) {
-                    document.getElementById('adminLoginMessage').textContent = (data && data.message) ? data.message : 'Invalid credentials';
+                    msgEl.style.color = '#dc2626';
+                    msgEl.textContent = (data && data.message) ? data.message : 'Invalid credentials';
                     return;
                 }
 
@@ -400,10 +501,17 @@
                 localStorage.setItem('userDept', u.department || 'Admin');
                 localStorage.setItem('isAdmin', (u.role || '').toLowerCase() === 'admin' ? 'true' : 'false');
 
-                window.location.href = 'admin.html';
+                console.log('[LOGIN] Admin logged in:', u.email);
+                msgEl.style.color = '#059669';
+                msgEl.textContent = 'Login successful! Redirecting...';
+
+                setTimeout(() => {
+                    window.location.href = 'admin.html';
+                }, 500);
             }).catch(err => {
-                console.error('[AUTH] Admin login failed', err);
-                document.getElementById('adminLoginMessage').textContent = 'Login error';
+                console.error('[AUTH] Admin login failed:', err);
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = 'Connection error: ' + (err.message || 'Please try again');
             });
         }
     </script>

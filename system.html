@@ -33,7 +33,6 @@
                 <button onclick="switchSection('dashboard')" class="sidebar-link active w-full text-left px-4 py-3 rounded">📊 Dashboard</button>
                 <button onclick="switchSection('tickets')" class="sidebar-link w-full text-left px-4 py-3 rounded">🎫 Tickets</button>
                 <button onclick="switchSection('claims')" class="sidebar-link w-full text-left px-4 py-3 rounded">💰 Expense Claims</button>
-                <button onclick="switchSection('leave')" class="sidebar-link w-full text-left px-4 py-3 rounded">🏖️ Leave Requests</button>
                 <button id="adminUsersNav" onclick="switchSection('users')" class="sidebar-link w-full text-left px-4 py-3 rounded hidden">👥 Manage Users</button>
             </nav>
             <div class="mt-8 pt-8 border-t border-teal-600">
@@ -148,71 +147,7 @@
                 </div>
             </div>
 
-            <!-- Leave Requests Section -->
-            <div id="leave" class="content-section p-8">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-2xl font-bold">Leave Requests</h2>
-                    <button onclick="showNewLeaveForm()" class="bg-green-600 text-white px-4 py-2 rounded">+ New Request</button>
-                </div>
-                <div id="newLeaveForm" class="hidden bg-white p-6 rounded shadow mb-4">
-                    <h3 class="font-semibold mb-4">Submit Leave Request</h3>
-                    <form id="leaveFormEl" class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-sm font-semibold">Leave Type</label>
-                                <select id="leaveType" required class="w-full p-2 border rounded">
-                                    <option value="">Select Type</option>
-                                    <option value="Annual">Annual Leave</option>
-                                    <option value="Sick">Sick Leave</option>
-                                    <option value="Personal">Personal Leave</option>
-                                    <option value="Bereavement">Bereavement Leave</option>
-                                    <option value="Unpaid">Unpaid Leave</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-sm font-semibold">Start Date</label>
-                                <input id="leaveStartDate" type="date" required class="w-full p-2 border rounded" />
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-sm font-semibold">End Date</label>
-                                <input id="leaveEndDate" type="date" required class="w-full p-2 border rounded" />
-                            </div>
-                            <div>
-                                <label class="text-sm font-semibold">Days</label>
-                                <input id="leaveDays" type="number" disabled class="w-full p-2 border rounded bg-gray-100" />
-                            </div>
-                        </div>
-                        <div>
-                            <label class="text-sm font-semibold">Reason (Optional)</label>
-                            <textarea id="leaveReason" placeholder="Reason for leave..." class="w-full p-2 border rounded"></textarea>
-                        </div>
-                        <div class="flex gap-2">
-                            <button class="bg-green-600 text-white px-4 py-2 rounded" type="submit">Submit</button>
-                            <button type="button" class="px-4 py-2 rounded bg-gray-200" onclick="hideNewLeaveForm()">Cancel</button>
-                        </div>
-                    </form>
-                </div>
 
-                <div class="bg-white rounded shadow p-4">
-                    <table class="w-full">
-                        <thead class="bg-gradient-to-r from-green-600 to-green-800 text-white">
-                            <tr>
-                                <th class="p-3 text-left font-bold">🏖️ ID</th>
-                                <th class="p-3 text-left font-bold">📅 Type</th>
-                                <th class="p-3 text-left font-bold">📆 Start</th>
-                                <th class="p-3 text-left font-bold">📆 End</th>
-                                <th class="p-3 text-left font-bold">📊 Days</th>
-                                <th class="p-3 text-left font-bold">✓ Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="leavesList">
-                            <tr><td class="p-4 text-center" colspan="6">No leave requests</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
 
             <!-- Approval Modal -->
             <div id="approvalModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
@@ -320,8 +255,7 @@
         function hideNewClaimForm(){ document.getElementById('newClaimForm').classList.add('hidden'); }
         function showNewTicketForm(){ document.getElementById('newTicketForm').classList.remove('hidden'); }
         function hideNewTicketForm(){ document.getElementById('newTicketForm').classList.add('hidden'); }
-        function showNewLeaveForm(){ document.getElementById('newLeaveForm').classList.remove('hidden'); }
-        function hideNewLeaveForm(){ document.getElementById('newLeaveForm').classList.add('hidden'); }
+        // Leave functions removed
         function logout(){ 
             // Clear only auth data, preserve business data (requests, tickets, etc)
             localStorage.removeItem('userEmail');
@@ -346,7 +280,6 @@
                         role: 'Finance Officer',
                         department: 'Finance',
                         password: '1234',
-                        leaveBalances: { annual: 21, sick: 7, personal: 0 },
                         createdAt: new Date().toISOString()
                     },
                     {
@@ -355,7 +288,6 @@
                         role: 'HOD Finance',
                         department: 'Finance',
                         password: '1234',
-                        leaveBalances: { annual: 21, sick: 7, personal: 0 },
                         createdAt: new Date().toISOString()
                     }
                 ];
@@ -412,16 +344,7 @@
 
         function loadTickets(){ const tickets=JSON.parse(localStorage.getItem('tickets')||'[]'); const isAdmin=localStorage.getItem('isAdmin')==='true'; const userEmail=localStorage.getItem('userEmail'); const filtered=isAdmin?tickets:tickets.filter(t=>t.email===userEmail); const tbody=document.getElementById('ticketsList'); if(filtered.length===0){ tbody.innerHTML='<tr><td colspan="4" class="p-4 text-center">No tickets</td></tr>'; return; } tbody.innerHTML=filtered.map(t=>`<tr><td class="p-2">${t.id}</td><td class="p-2">${t.subject}</td><td class="p-2">${t.priority}</td><td class="p-2">${t.status}</td></tr>`).join(''); }
 
-        // Leave requests for current user
-        function loadLeaves(){ const leaves=JSON.parse(localStorage.getItem('leaveRequests')||'[]'); const userEmail=localStorage.getItem('userEmail'); const filtered=leaves.filter(l=>l.userEmail===userEmail); const tbody=document.getElementById('leavesList'); if(filtered.length===0){ tbody.innerHTML='<tr><td colspan="6" class="p-4 text-center">No leave requests</td></tr>'; return; } tbody.innerHTML=filtered.map(l=>{ const days=Math.ceil((new Date(l.endDate)-new Date(l.startDate))/(1000*60*60*24))+1; return `<tr><td class="p-2">${l.id}</td><td class="p-2">${l.leaveType}</td><td class="p-2">${new Date(l.startDate).toLocaleDateString()}</td><td class="p-2">${new Date(l.endDate).toLocaleDateString()}</td><td class="p-2">${days}</td><td class="p-2">${l.status||'Pending'}</td></tr>`; }).join(''); }
 
-        document.getElementById('leaveFormEl').addEventListener('submit', function(e){ e.preventDefault(); const id='LEAVE-'+Math.random().toString(36).slice(2,9).toUpperCase(); const userEmail=localStorage.getItem('userEmail'); const userName=localStorage.getItem('userName'); const department=localStorage.getItem('userDept'); const hodEmail=findHodEmail(department); const leave={ id,userId: localStorage.getItem('userId'),userEmail,userName,department,leaveType:document.getElementById('leaveType').value,startDate:document.getElementById('leaveStartDate').value,endDate:document.getElementById('leaveEndDate').value,days:parseInt(document.getElementById('leaveDays').value)||0,reason:document.getElementById('leaveReason').value,status:'Pending HOD',stage:0,submittedAt:new Date().toISOString(),hodEmail }; const leaves=JSON.parse(localStorage.getItem('leaveRequests')||'[]'); leaves.push(leave); localStorage.setItem('leaveRequests', JSON.stringify(leaves)); hideNewLeaveForm(); this.reset(); loadLeaves(); alert('Leave request submitted'); });
-
-        function findHodEmail(dept){ const employees=JSON.parse(localStorage.getItem('employees')||'[]'); const hod=employees.find(e=> (e.role||'').toLowerCase().startsWith('hod') && e.department===dept); return hod?hod.email:''; }
-
-        document.getElementById('leaveStartDate').addEventListener('change', updateLeaveDays);
-        document.getElementById('leaveEndDate').addEventListener('change', updateLeaveDays);
-        function updateLeaveDays(){ const start=document.getElementById('leaveStartDate').value; const end=document.getElementById('leaveEndDate').value; if(start && end){ const days=Math.ceil((new Date(end)-new Date(start))/(1000*60*60*24))+1; document.getElementById('leaveDays').value=days; }}
 
         document.getElementById('ticketFormEl').addEventListener('submit', function(e){ e.preventDefault(); const id='TICK-'+Math.random().toString(36).slice(2,9).toUpperCase(); const ticket={ id, subject:document.getElementById('ticketSubject').value, description:document.getElementById('ticketDescription').value, priority:document.getElementById('ticketPriority').value||'Low', status:'Open', email:localStorage.getItem('userEmail'), timestamp:new Date().toISOString() }; const tickets=JSON.parse(localStorage.getItem('tickets')||'[]'); tickets.push(ticket); localStorage.setItem('tickets', JSON.stringify(tickets)); hideNewTicketForm(); this.reset(); loadTickets(); updateStats(); alert('Ticket submitted: '+id); });
 
@@ -692,7 +615,6 @@
                 role,
                 department: dept || 'General',
                 password,
-                leaveBalances: { annual: 21, sick: 7, personal: 0 },
                 createdAt: new Date().toISOString()
             };
             

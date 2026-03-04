@@ -9,6 +9,11 @@
     <style>
         .sidebar-link {
             transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 1rem;
         }
         .sidebar-link:hover {
             background-color: rgba(255, 255, 255, 0.1);
@@ -53,9 +58,6 @@
                 <button onclick="switchSection('tickets')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">
                     🎫 Manage Tickets
                 </button>
-                <button onclick="switchSection('leave')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">
-                    🏖️ Manage Leave
-                </button>
                 <button onclick="switchSection('claims')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">💼 Manage Claims</button>
                 <button onclick="switchSection('users')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">👥 Manage Users</button>
                 <button onclick="switchSection('rights')" class="sidebar-link w-full text-left px-4 py-3 rounded transition">🔐 Change of Rights</button>
@@ -63,7 +65,7 @@
             </nav>
 
             <div class="mt-8 pt-8 border-t border-blue-600">
-                <button onclick="logout()" class="w-full bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded transition">
+                <button onclick="logout()" class="w-full bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded transition cursor-pointer border-0 font-semibold">
                     🚪 Logout
                 </button>
             </div>
@@ -124,6 +126,11 @@
                 <div class="p-8">
                     <h2 class="text-3xl font-bold mb-6">Manage Tickets</h2>
                     
+                    <!-- Toggle Button -->
+                    <div class="mb-4">
+                        <button id="adminShowMineBtn" onclick="toggleAdminShowMine()" class="px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200">Show My Raised</button>
+                    </div>
+                    
                     <!-- Tickets List -->
                     <div class="card overflow-hidden">
                         <div class="overflow-x-auto">
@@ -151,39 +158,6 @@
                 </div>
             </div>
 
-            <!-- Leave Management -->
-            <div id="leave" class="content-section">
-                <div class="p-8">
-                    <h2 class="text-3xl font-bold mb-6">Manage Leave Requests</h2>
-                    
-                    <!-- Leave Requests List -->
-                    <div class="card overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full">
-                                <thead class="bg-gray-200">
-                                    <tr>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Req ID</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Employee</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Department</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Leave Type</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Start Date</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">End Date</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Days</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">HOD Approver</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Status</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="leaveRequestsList" class="divide-y">
-                                    <tr>
-                                        <td colspan="10" class="px-6 py-4 text-center text-gray-500">No pending leave requests</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             <!-- Claims Management -->
             <div id="claims" class="content-section">
@@ -314,6 +288,7 @@
                                         <option value="Finance">Finance</option>
                                         <option value="Branch">Branch</option>
                                         <option value="Customer Service">Customer Service</option>
+                                        <option value="Legal">Legal</option>
                                         <option value="Admin">Admin</option>
                                     </select>
                                 </div>
@@ -327,6 +302,7 @@
                                         <option value="ICT">ICT</option>
                                         <option value="Operations">Operations</option>
                                         <option value="Customer Service">Customer Service</option>
+                                        <option value="Legal">Legal</option>
                                     </select>
                                 </div>
                                 <div>
@@ -478,6 +454,12 @@
     </div>
 
     <script>
+        // Toggle state for "Show My Raised" tickets filter
+        let adminShowMine = false;
+
+        // Modal state for ticket actions
+        const ticketModalState = { action: '', ticketId: '' };
+
         function switchSection(sectionId) {
             document.querySelectorAll('.content-section').forEach(section => {
                 section.classList.remove('active');
@@ -485,8 +467,15 @@
             document.querySelectorAll('.sidebar-link').forEach(link => {
                 link.classList.remove('active');
             });
-            document.getElementById(sectionId).classList.add('active');
-            event.target.classList.add('active');
+            const section = document.getElementById(sectionId);
+            if (section) section.classList.add('active');
+            // Add active class to the clicked button
+            const buttons = document.querySelectorAll('button[onclick*="switchSection"]');
+            buttons.forEach(btn => {
+                if (btn.onclick && btn.onclick.toString().includes("'" + sectionId + "'")) {
+                    btn.classList.add('active');
+                }
+            });
             
             // Load data for specific sections
             if (sectionId === 'users') {
@@ -497,9 +486,6 @@
             }
             if (sectionId === 'logs') {
                 loadAuditLogs();
-            }
-            if (sectionId === 'leave') {
-                loadLeaveRequests();
             }
             // notify other listeners
             document.dispatchEvent(new CustomEvent('switchedToSection', { detail: sectionId }));
@@ -519,27 +505,42 @@
         function pushSentEmail(to, subject, body){ const sent = JSON.parse(localStorage.getItem('sentEmails')||'[]'); sent.push({to,subject,body,sentAt:new Date().toISOString()}); localStorage.setItem('sentEmails', JSON.stringify(sent)); }
 
         function openAdminModal(action, ticketId){
-            // Reuse system modal but namespaced for admin; populate and show
-            const modal = document.getElementById('ticketModal');
-            if (!modal) return; // ensure modal exists
-            // use same global functions in system-clean modal
-            // set action via openTicketModal if available
-            try {
-                openTicketModal(action, ticketId);
-            } catch(e){
-                // fallback: prompt
-                if(action === 'progress') approveTicketImmediate(ticketId, action);
-                else {
-                    const notes = prompt('Notes (optional):');
-                    approveTicketImmediate(ticketId, action, notes);
-                }
+            ticketModalState.action = action; ticketModalState.ticketId = ticketId;
+            const title = document.getElementById('adminTicketModalTitle');
+            const notes = document.getElementById('adminTicketModalNotes');
+            const select = document.getElementById('adminTicketModalSelect');
+            // reset
+            notes.value = '';
+            select.innerHTML = '';
+            notes.classList.remove('hidden'); select.classList.add('hidden');
+            if (action === 'reassign') {
+                title.textContent = 'Reassign Ticket';
+                // populate select with employees, but exclude the ticket creator
+                const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
+                const id = parseInt(ticketId) || ticketId;
+                const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId)) || {};
+                const creatorEmail = (t.email || t.createdByEmail || '').toLowerCase();
+                employees.forEach(e=>{
+                    if ((e.email||'').toLowerCase() === creatorEmail) return; // skip creator
+                    const opt = document.createElement('option'); opt.value = e.id; opt.text = `${e.name} (${e.email}) [${e.department||''}]`; select.appendChild(opt);
+                });
+                notes.classList.add('hidden'); select.classList.remove('hidden');
+            } else if (action === 'comment') {
+                title.textContent = 'Add Comment'; notes.placeholder = 'Write a comment...';
+            } else if (action === 'resolve') {
+                title.textContent = 'Resolve Ticket'; notes.placeholder = 'Resolution notes (optional)';
+            } else if (action === 'close') {
+                title.textContent = 'Close Ticket'; notes.placeholder = 'Closure notes (optional)';
             }
+            document.getElementById('adminTicketModal').classList.remove('hidden');
         }
 
         function approveTicketImmediate(ticketId, action, notes){
             const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
             const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-            const ticket = tickets.find(t => t.id === ticketId);
+            const id = parseInt(ticketId) || ticketId;
+            const ticket = tickets.find(t => t.id == id || String(t.id) === String(ticketId));
             if (!ticket) return;
             const actorId = localStorage.getItem('userId');
             const actor = employees.find(e => e.id === actorId) || { name: localStorage.getItem('userName') };
@@ -684,7 +685,7 @@
             if (!next[key]) next[key] = 1;
             const id = next[key]++;
             localStorage.setItem('nextIds', JSON.stringify(next));
-            return String(id);
+            return id;
         }
 
         function updateStats() {
@@ -703,17 +704,33 @@
             if (pendingEl) pendingEl.textContent = pendingClaims;
         }
 
+        function toggleAdminShowMine() {
+            adminShowMine = !adminShowMine;
+            const btn = document.getElementById('adminShowMineBtn');
+            if (btn) {
+                btn.textContent = adminShowMine ? 'Showing: My Raised' : 'Show My Raised';
+            }
+            loadTickets();
+        }
+
         function loadTickets() {
             const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
             const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const userEmail = (localStorage.getItem('userEmail') || '').toLowerCase();
             const tbody = document.getElementById('ticketsList');
             
-            if (tickets.length === 0) {
+            // Apply toggle filter if enabled
+            let filtered = tickets;
+            if (adminShowMine && userEmail) {
+                filtered = tickets.filter(t => ((t.created_by_email || t.email || '').toLowerCase()) === userEmail);
+            }
+            
+            if (filtered.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No tickets</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = tickets.map(ticket => {
+            tbody.innerHTML = filtered.map(ticket => {
                 const user = employees.find(e => e.email === ticket.email);
                 const displayName = user ? user.name : (ticket.name || ticket.email || 'Unknown');
                 const assignee = employees.find(e => e.id === ticket.assignedTo);
@@ -1290,7 +1307,8 @@
         function viewTicketDetails(ticketId) {
             const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
             const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-            const ticket = tickets.find(t => t.id === ticketId);
+            const id = parseInt(ticketId) || ticketId;
+            const ticket = tickets.find(t => t.id == id || String(t.id) === String(ticketId));
             
             if (!ticket) {
                 alert('Ticket not found');
@@ -1443,129 +1461,68 @@
             }
         });
 
-        // ===== LEAVE MANAGEMENT FUNCTIONS =====
-        function calculateLeaveDays(startDate, endDate) {
-            const start = new Date(startDate);
-            const end = new Date(endDate);
-            return Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+
+
+        // Attach ticket modal listeners on page load
+        function attachAdminTicketModalListeners(){
+            const cancelBtn = document.getElementById('adminTicketModalCancel');
+            const saveBtn = document.getElementById('adminTicketModalSave');
+            if(cancelBtn) cancelBtn.addEventListener('click', ()=>{ document.getElementById('adminTicketModal').classList.add('hidden'); });
+            if(saveBtn) saveBtn.addEventListener('click', ()=>{
+                const action = ticketModalState.action; const ticketId = ticketModalState.ticketId;
+                const notes = document.getElementById('adminTicketModalNotes').value;
+                const select = document.getElementById('adminTicketModalSelect');
+                const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
+                const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                const id = parseInt(ticketId) || ticketId;
+                const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId));
+                if(!t){ alert('Ticket not found'); document.getElementById('adminTicketModal').classList.add('hidden'); return; }
+                const actorId = localStorage.getItem('userId');
+                const actor = employees.find(e=>e.id===actorId) || { name: localStorage.getItem('userName') };
+                if(action === 'comment'){
+                    t.history = t.history || [];
+                    t.history.push({ action: 'comment', by: actorId, byName: actor.name, at: new Date().toISOString(), notes: notes });
+                } else if(action === 'resolve'){
+                    t.status = 'Resolved'; t.resolvedAt = new Date().toISOString(); t.resolvedBy = actorId; t.resolvedByName = actor.name; t.resolutionNotes = (t.resolutionNotes||'') + (notes ? '\n'+notes : '');
+                    t.history = t.history || [];
+                    t.history.push({ action: 'resolved', by: actorId, byName: actor.name, at: t.resolvedAt, notes: notes||'' });
+                } else if(action === 'close'){
+                    t.status = 'Closed'; t.closedAt = new Date().toISOString(); t.closedBy = actorId; t.closedByName = actor.name; t.resolutionNotes = (t.resolutionNotes||'') + (notes ? '\n'+notes : '');
+                    t.history = t.history || [];
+                    t.history.push({ action: 'closed', by: actorId, byName: actor.name, at: t.closedAt, notes: notes||'' });
+                } else if(action === 'reassign'){
+                    const assigneeId = select.value; const assignee = employees.find(e=>e.id===assigneeId);
+                    if(!assignee){ alert('Assignee not selected'); return; }
+                    t.assignedTo = assignee.id; t.assignedToName = assignee.name; t.assignedDept = assignee.department || t.department; t.assignedAt = new Date().toISOString();
+                    t.history = t.history || []; t.history.push({ action: 'reassigned', by: actorId, byName: actor.name, at: new Date().toISOString(), notes: 'Reassigned to '+assignee.name });
+                }
+                localStorage.setItem('tickets', JSON.stringify(tickets));
+                document.getElementById('adminTicketModal').classList.add('hidden');
+                loadTickets(); updateStats();
+                alert((action.charAt(0).toUpperCase()+action.slice(1)) + ' action completed.');
+            });
+        }
+        if(document.readyState === 'loading'){
+            document.addEventListener('DOMContentLoaded', attachAdminTicketModalListeners);
+        } else {
+            attachAdminTicketModalListeners();
         }
 
-        function loadLeaveRequests() {
-            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-            
-            // Filter for stage 1 requests (HOD approved, awaiting Admin decision)
-            const pendingRequests = leaveRequests.filter(r => r.stage === 1);
-            
-            const tbody = document.getElementById('leaveRequestsList');
-            if (!tbody) return;
-            
-            if (pendingRequests.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" class="px-6 py-4 text-center text-gray-500">No pending leave requests</td></tr>';
-                return;
-            }
-            
-            tbody.innerHTML = pendingRequests.map(request => {
-                const employee = employees.find(e => e.id === request.userId);
-                const days = calculateLeaveDays(request.startDate, request.endDate);
-                const hodName = request.hodApprovedBy || 'N/A';
-                
-                return `
-                    <tr>
-                        <td class="px-6 py-4 text-sm font-semibold">${request.id}</td>
-                        <td class="px-6 py-4 text-sm">${employee?.name || 'Unknown'}</td>
-                        <td class="px-6 py-4 text-sm">${request.department || 'N/A'}</td>
-                        <td class="px-6 py-4 text-sm">${request.leaveType || 'N/A'}</td>
-                        <td class="px-6 py-4 text-sm">${new Date(request.startDate).toLocaleDateString()}</td>
-                        <td class="px-6 py-4 text-sm">${new Date(request.endDate).toLocaleDateString()}</td>
-                        <td class="px-6 py-4 text-sm font-semibold">${days}</td>
-                        <td class="px-6 py-4 text-sm">${hodName}</td>
-                        <td class="px-6 py-4 text-sm"><span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-semibold">Pending</span></td>
-                        <td class="px-6 py-4 text-sm space-x-2">
-                            <button onclick="approveLeaveAdmin('${request.id}')" class="px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded text-xs font-semibold">Approve</button>
-                            <button onclick="rejectLeaveAdmin('${request.id}')" class="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-xs font-semibold">Reject</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function approveLeaveAdmin(leaveId) {
-            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-            const request = leaveRequests.find(r => r.id === leaveId);
-            
-            if (!request) {
-                alert('Leave request not found');
-                return;
-            }
-            
-            // Update leave request: stage 1 -> stage 2 (completed)
-            request.stage = 2;
-            request.status = 'Approved';
-            request.adminApprovedAt = new Date().toISOString();
-            request.adminApprovedBy = localStorage.getItem('userName') || 'Admin';
-            
-            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
-            
-            alert(`Leave request ${leaveId} has been approved!`);
-            loadLeaveRequests();
-            
-            // Optional: Send notification to employee
-            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-            const employee = employees.find(e => e.id === request.userId);
-            if (employee?.email) {
-                const subject = 'Leave Request Approved';
-                const body = \`Your leave request for \${request.startDate} to \${request.endDate} has been approved by Admin.\`;
-                pushSentEmail(employee.email, subject, body);
-            }
-        }
-
-        function rejectLeaveAdmin(leaveId) {
-            const reason = prompt('Please provide rejection reason:');
-            if (reason === null) return; // User cancelled
-            
-            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-            const request = leaveRequests.find(r => r.id === leaveId);
-            
-            if (!request) {
-                alert('Leave request not found');
-                return;
-            }
-            
-            // Update leave request: stage 1 -> rejected
-            request.stage = -1;
-            request.status = 'Rejected by Admin';
-            request.adminRejectedAt = new Date().toISOString();
-            request.adminRejectedBy = localStorage.getItem('userName') || 'Admin';
-            request.rejectionReason = reason;
-            
-            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
-            
-            alert(\`Leave request \${leaveId} has been rejected.\`);
-            loadLeaveRequests();
-            
-            // Optional: Send notification to employee and HOD
-            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-            const employee = employees.find(e => e.id === request.userId);
-            if (request.hodEmail) {
-                const subject2 = 'Leave Request Rejected by Admin';
-                const body2 = `The leave request from ${employee?.name || request.userEmail} (${request.startDate} - ${request.endDate}) was rejected by Admin. Reason: ${reason}`;
-                pushSentEmail(request.hodEmail, subject2, body2);
-            }
-            if (employee?.email) {
-                const subject = 'Leave Request Rejected';
-                const body = \`Your leave request for \${request.startDate} to \${request.endDate} has been rejected. Reason: \${reason}\`;
-                pushSentEmail(employee.email, subject, body);
-            }
-        }
-
-        // Load leave requests when switching to leave section
-        document.addEventListener('switchedToSection', function(e) {
-            if (e.detail === 'leave') {
-                loadLeaveRequests();
-            }
-        });
     </script>
+    <div id="adminTicketModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+        <div class="bg-white rounded-lg w-11/12 max-w-md p-4">
+            <h3 id="adminTicketModalTitle" class="text-lg font-semibold">Action</h3>
+            <div id="adminTicketModalBody" class="mt-3">
+                <textarea id="adminTicketModalNotes" class="w-full p-2 border rounded" rows="5" placeholder="Notes..."></textarea>
+                <select id="adminTicketModalSelect" class="w-full p-2 border rounded hidden mt-2"></select>
+            </div>
+            <div class="mt-4 flex justify-end gap-2">
+                <button id="adminTicketModalCancel" class="btn btn-secondary">Cancel</button>
+                <button id="adminTicketModalSave" class="btn btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>

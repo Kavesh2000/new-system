@@ -265,6 +265,8 @@ async function seed_users() {
         {"full_name": "Patience Mutunga", "username": "patience", "email": "patience@maishabank.com", "role": "Customer Service", "department": "Customer Service"},
         {"full_name": "Eva Mukami", "username": "eva", "email": "eva@maishabank.com", "role": "Customer Service", "department": "Customer Service"},
         {"full_name": "Peter Kariuki", "username": "peter", "email": "peter@maishabank.com", "role": "Customer Service", "department": "Customer Service"},
+        // Legal department seed user
+        {"full_name": "Clive Odame", "username": "clive.odame", "email": "clive.odame@maishabank.com", "role": "Legal", "department": "Legal"},
 
         // Admin
         {"full_name": "Admin", "username": "admin", "email": "admin@maishabank.com", "role": "Admin", "department": "Admin"}
@@ -604,24 +606,52 @@ app.post('/api/users', async (req, res) => {
         };
 
         if (existingUser) {
-            await db.query(
-                `UPDATE users SET full_name=$2, username=$3, email=$4, role=$5, department=$6 WHERE id=$1`,
-                [userObj.id, userObj.full_name, userObj.username, userObj.email, userObj.role, userObj.department]
-            );
+            try {
+                await db.query(
+                    `UPDATE users SET full_name=$2, username=$3, email=$4, role=$5, department=$6 WHERE id=$1`,
+                    [userObj.id, userObj.full_name, userObj.username, userObj.email, userObj.role, userObj.department]
+                );
+            } catch (dbErr) {
+                console.warn('[DB ERROR] update user, falling back to users.json:', dbErr.message);
+                const file = path.join(__dirname, 'users.json');
+                let fileUsers = [];
+                if (fs.existsSync(file)) {
+                    fileUsers = JSON.parse(fs.readFileSync(file, 'utf8')) || [];
+                }
+                const idx = fileUsers.findIndex(u => Number(u.id) === userObj.id);
+                if (idx !== -1) fileUsers[idx] = userObj;
+                else fileUsers.push(userObj);
+                fs.writeFileSync(file, JSON.stringify(fileUsers, null, 2));
+            }
         } else {
-            await db.query(
-                `INSERT INTO users (full_name, username, email, role, department, password, created_at, active) 
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-                [userObj.full_name, userObj.username, userObj.email, userObj.role, userObj.department, userObj.password, new Date().toISOString(), true]
-            );
+            try {
+                await db.query(
+                    `INSERT INTO users (full_name, username, email, role, department, password, created_at, active) 
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+                    [userObj.full_name, userObj.username, userObj.email, userObj.role, userObj.department, userObj.password, new Date().toISOString(), true]
+                );
+            } catch (dbErr) {
+                console.warn('[DB ERROR] insert user, falling back to users.json:', dbErr.message);
+                const file = path.join(__dirname, 'users.json');
+                let fileUsers = [];
+                if (fs.existsSync(file)) {
+                    fileUsers = JSON.parse(fs.readFileSync(file, 'utf8')) || [];
+                }
+                fileUsers.push(userObj);
+                fs.writeFileSync(file, JSON.stringify(fileUsers, null, 2));
+            }
         }
         
-        // audit create/update user
-        addAuditEntry(userId ? 'update-user' : 'create-user', req, {
-            id: userObj.id,
-            username: userObj.username,
-            email: userObj.email
-        });
+        // audit create/update user (don't let failures stop response)
+        try {
+            addAuditEntry(userId ? 'update-user' : 'create-user', req, {
+                id: userObj.id,
+                username: userObj.username,
+                email: userObj.email
+            });
+        } catch(auditErr) {
+            console.warn('[AUDIT] failed, ignoring', auditErr.message);
+        }
 
         // Ensure leave_balances row exists for this user with default balances
         try {
@@ -637,6 +667,7 @@ app.post('/api/users', async (req, res) => {
             }
         } catch (e) {
             console.error('[USER] Failed to ensure leave_balances for user', userObj.email, e.message);
+            // swallow error so response still returns success
         }
 
         res.json({
@@ -989,15 +1020,17 @@ const server = app.listen(PORT, '0.0.0.0', async () => {
 // Handle server errors
 server.on('error', (err) => {
     console.error('[SERVER_ERROR]', err);
-    process.exit(1);
+    // keep running instead of exiting so temporary glitches (DB failures etc.)
+    // don't kill the entire application.
 });
 
-// Handle uncaught exceptions
+// Handle uncaught exceptions - log but continue
 process.on('uncaughtException', (err) => {
     console.error('[CRASH]', err);
-    process.exit(1);
+    // do not call process.exit to allow the server to keep serving
 });
 
+// Log unhandled promise rejections - node may eventually exit on its own
 process.on('unhandledRejection', (err) => {
     console.error('[REJECTION]', err);
 });

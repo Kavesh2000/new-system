@@ -45,7 +45,8 @@ const AGENT_ASSIGNMENTS = {
     'Risk & Compliance': ['Agent-RC-001', 'Agent-RC-002', 'Agent-RC-003'],
     'Internal Audit': ['Agent-IA-001', 'Agent-IA-002', 'Agent-IA-003'],
     'Management': ['Agent-MGT-001', 'Agent-MGT-002', 'Agent-MGT-003'],
-    'Data Analysis': ['Agent-DA-001', 'Agent-DA-002', 'Agent-DA-003']
+    'Data Analysis': ['Agent-DA-001', 'Agent-DA-002', 'Agent-DA-003'],
+    'Legal': ['Agent-LE-001', 'Agent-LE-002']
 };
 
 // Agent load tracking for load-balanced assignment
@@ -53,9 +54,9 @@ const agentLoadMap = {};
 
 // Function to generate ticket ID - AUTOMATIC
 function generateTicketId() {
-    const counter = String(parseInt(localStorage.getItem('ticketCounter') || '10000') + 1).padStart(6, '0');
-    localStorage.setItem('ticketCounter', counter);
-    return 'TICK-' + counter;
+    const counter = parseInt(localStorage.getItem('ticketCounter') || '10000') + 1;
+    localStorage.setItem('ticketCounter', String(counter));
+    return counter;
 }
 
 // Function to get current timestamp - AUTOMATIC
@@ -316,6 +317,9 @@ function routeTicketToDepartment(issueType, fromDept) {
         'Process Review': 'Internal Audit',
         'Compliance Issue': 'Internal Audit',
         'Report Request': 'Internal Audit',
+        'Contract Review': 'Legal',
+        'Legal Advice': 'Legal',
+        'Compliance Matter': 'Legal',
         'Strategic Issue': 'Management',
         'Performance Review': 'Management',
         'Executive Request': 'Management',
@@ -376,6 +380,7 @@ const RBAC = {
     'HR': { ticketing: 'user', finance: 'none', audit: 'none', reporting: 'limited', config: 'none', inventory: 'none', purchases: 'none', hr: 'owner' },
     'Management': { ticketing: 'read', finance: 'read', audit: 'read', reporting: 'full', config: 'none', inventory: 'none', purchases: 'none', hr: 'read', hod: 'owner' },
     'Security': { ticketing: 'read', finance: 'none', audit: 'read', reporting: 'full', config: 'none', inventory: 'none', purchases: 'none', iam: 'owner', pam: 'owner', 'security-incident': 'owner', vulnerability: 'owner', 'policy-compliance': 'owner', 'security-dashboard': 'full' },
+    'Legal': { ticketing: 'user', finance: 'none', audit: 'none', reporting: 'limited', config: 'none' },
     'Data Analysis': { ticketing: 'read', finance: 'read', audit: 'read', reporting: 'full', config: 'none', inventory: 'none', purchases: 'none', 'data-integration': 'owner', 'data-warehouse': 'owner', 'analytics-bi': 'owner', 'data-governance': 'owner' },
     'Customer': { ticketing: 'user' },
     'admin': { ticketing: 'owner', finance: 'owner', audit: 'full', reporting: 'full', config: 'full', inventory: 'full', purchases: 'full', 'password-reset': 'owner' }
@@ -972,9 +977,9 @@ function displayTickets(searchTerm = '', statusFilter = '', priorityFilter = '',
                                     </div>
                                     ${ticket.escalated === 'Yes' ? `<span class="${isDark ? 'text-red-400' : 'text-red-600'} font-medium"><i class="fas fa-exclamation-triangle mr-1"></i>Escalated</span>` : ''}
                                 </div>
-                                ${isDark ? `<button onclick="showQuickActions('${ticket.id}')" class="${buttonBg} px-3 py-1 rounded-lg transition text-xs" title="Quick Actions">
+                                <button onclick="showQuickActions('${ticket.id}')" class="${buttonBg} px-3 py-1 rounded-lg transition text-xs cursor-pointer" title="Quick Actions" style="cursor: pointer;">
                                     <i class="fas fa-ellipsis-h"></i>
-                                </button>` : ''}
+                                </button>
                             </div>
                         </div>
                     `}).join('');
@@ -1074,6 +1079,34 @@ function logAudit(action, ticketId, user) {
         user
     });
     localStorage.setItem('auditLogs', JSON.stringify(logs));
+}
+
+// Check SLA compliance for tickets
+function checkSLA() {
+    try {
+        const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+        const now = new Date();
+        
+        tickets.forEach(ticket => {
+            if (ticket.status !== 'Resolved' && ticket.status !== 'Closed') {
+                const createdDate = new Date(ticket.createdAt);
+                const hoursElapsed = (now - createdDate) / (1000 * 60 * 60);
+                
+                // SLA: 48 hours for response, 5 days for resolution
+                if (hoursElapsed > 120) {
+                    ticket.slaViolation = 'Overdue - Resolution SLA exceeded';
+                } else if (hoursElapsed > 48 && !ticket.respondedAt) {
+                    ticket.slaViolation = 'Overdue - Response SLA exceeded';
+                } else {
+                    ticket.slaViolation = null;
+                }
+            }
+        });
+        
+        localStorage.setItem('tickets', JSON.stringify(tickets));
+    } catch (e) {
+        console.warn('[SLA] Error checking SLA:', e.message);
+    }
 }
 
 // Call checkSLA on load
@@ -1294,7 +1327,27 @@ async function loadUsers() {
         const data = await response.json();
         
         if (data.success) {
-            displayUsers(data.users);
+            let users = data.users;
+            // ensure legal department and Clive Odame are present
+            const emailKey = 'clive.odame@maishabank.com';
+            if (!users.some(u => (u.email||'').toLowerCase() === emailKey)) {
+                const newUser = { full_name: 'Clive Odame', email: emailKey, username: 'clive.odame', department: 'Legal', role: 'Legal', password: '1234' };
+                console.log('🔧 adding default legal user', newUser);
+                fetch('/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newUser)
+                }).then(resp => resp.json()).then(d => {
+                    if (d.success) {
+                        console.log('✅ Clive Odame created');
+                        // refresh list
+                        loadUsers();
+                    } else {
+                        console.warn('could not create Clive', d.message);
+                    }
+                }).catch(e => console.warn('error creating Clive', e));
+            }
+            displayUsers(users);
         }
     } catch (error) {
         console.error('[ERROR] Loading users:', error);

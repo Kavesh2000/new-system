@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Portal</title>
+    <link rel="icon" href="assets/onit-logo.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sidebar-link { transition: all 0.3s ease; }
+        .sidebar-link:hover { background-color: rgba(255,255,255,0.06); transform: translateX(4px); }
+        .sidebar-link.active { background-color: rgba(255,255,255,0.08); border-left: 4px solid rgba(255,255,255,0.12); }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="flex items-center justify-center min-h-screen bg-gradient-to-br from-green-600 to-green-900">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+            <h1 class="text-3xl font-bold text-center mb-2">Legal Portal</h1>
+            <button type="button" onclick="window.location.href='index.html'" class="text-green-600 hover:text-green-700 text-sm mb-4">← Back</button>
+
+            <form id="legalLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Email</label>
+                    <select id="legalUserEmail" required class="w-full p-3 border rounded focus:outline-none focus:border-green-500">
+                        <option value="">Loading users...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Password</label>
+                    <input type="password" id="legalUserPassword" placeholder="Password" required class="w-full p-3 border rounded focus:outline-none focus:border-green-500" />
+                </div>
+
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded">Login</button>
+            </form>
+            <p id="legalLoginMessage" class="mt-4 text-center text-red-500"></p>
+        </div>
+    </div>
+
+    <!-- Portal Content -->
+    <div id="portalContent" class="hidden p-6">
+        <h2 class="text-2xl font-bold mb-4">Welcome, <span id="legalUserName"></span></h2>
+        <p class="mb-4">Use the buttons below to navigate.</p>
+        <div class="flex gap-4 mb-6">
+            <button id="openTicketsBtn" class="px-4 py-2 bg-blue-600 text-white rounded">View Tickets</button>
+            <button id="showCasesBtn" class="px-4 py-2 bg-yellow-600 text-white rounded">Manage Cases</button>
+        </div>
+        <div id="casesSection" class="hidden">
+            <h3 class="text-xl font-semibold mb-3">My Legal Cases</h3>
+            <form id="caseForm" class="space-y-3 mb-6">
+                <input type="text" id="caseTitle" placeholder="Case Title" required class="w-full p-2 border rounded" />
+                <textarea id="caseDesc" placeholder="Description" class="w-full p-2 border rounded"></textarea>
+                <select id="caseStatus" class="w-full p-2 border rounded">
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Closed">Closed</option>
+                </select>
+                <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">Add Case</button>
+            </form>
+            <div id="casesList" class="space-y-4">
+                <p class="text-gray-500">No cases recorded.</p>
+            </div>
+        </div>
+        <button onclick="logout()" class="mt-6 px-4 py-2 bg-red-600 text-white rounded">Logout</button>
+    </div>
+
+    <script>
+        // load legal users for login dropdown
+        function populateLegalUsers() {
+            const sel = document.getElementById('legalUserEmail');
+            if (!sel) return;
+            fetch('/api/users').then(r => r.json()).then(async data => {
+                let users = (data.users || []).filter(u => {
+                    const d = (u.department||'').toLowerCase();
+                    const r = (u.role||'').toLowerCase();
+                    return d.includes('legal') || r.includes('legal') || r.includes('law');
+                });
+                // ensure Clive Odame exists
+                const cliveEmail = 'clive.odame@maishabank.com';
+                if (!users.some(u => (u.email||'').toLowerCase() === cliveEmail)) {
+                    try {
+                        // create default legal user with known password so login works
+                        const newUser = { full_name: 'Clive Odame', email: cliveEmail, username: 'clive.odame', department: 'Legal', role: 'Legal', password: '1234' };
+                        const res = await fetch('/api/users', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newUser)
+                        });
+                        const result = await res.json();
+                        if (result.success) {
+                            console.log('✅ Clive Odame created via legal portal');
+                            users.push(newUser);
+                        }
+                    } catch (er) {
+                        console.warn('Unable to create Clive via legal portal', er);
+                    }
+                }
+                if (users.length === 0) {
+                    // fallback to stored employees
+                    const employees = JSON.parse(localStorage.getItem('employees') || '[]').filter(e => (e.department||'').toLowerCase().includes('legal') || (e.role||'').toLowerCase().includes('legal') || (e.role||'').toLowerCase().includes('law'));
+                    if (employees.length > 0) {
+                        sel.innerHTML = '<option value="">Select user...</option>' + employees.map(u => `<option value="${u.email}">${u.email}</option>`).join('');
+                        return;
+                    }
+                    sel.innerHTML = '<option value="">No legal users</option>';
+                    return;
+                }
+                let html = '<option value="">Select user...</option>' + users.map(u => `<option value="${u.email}">${u.email}</option>`).join('');
+                // ensure Clive is there
+                if (!html.includes('clive.odame@maishabank.com')) {
+                    html += `<option value="clive.odame@maishabank.com">Clive Odame</option>`;
+                }
+                sel.innerHTML = html;
+            }).catch(() => {
+                const employees = JSON.parse(localStorage.getItem('employees') || '[]').filter(e => (e.department||'').toLowerCase().includes('legal') || (e.role||'').toLowerCase().includes('legal') || (e.role||'').toLowerCase().includes('law'));
+                let html;
+                if (employees.length > 0) {
+                    html = '<option value="">Select user...</option>' + employees.map(u => `<option value="${u.email}">${u.email}</option>`).join('');
+                } else {
+                    html = '<option value="">No users</option>';
+                }
+                if (!html.includes('clive.odame@maishabank.com')) {
+                    html += `<option value="clive.odame@maishabank.com">Clive Odame</option>`;
+                }
+                sel.innerHTML = html;
+            });
+        }
+
+        document.getElementById('legalLoginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('legalUserEmail').value;
+            const pwd = document.getElementById('legalUserPassword').value;
+            const res = await fetch('/api/auth', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pwd }) });
+            const d = await res.json();
+            if (d.success) {
+                const role = (d.user.role||'').toLowerCase();
+                const dept = (d.user.department||'').toLowerCase();
+                if (!(role.includes('legal') || dept.includes('legal') || role.includes('law'))) {
+                    document.getElementById('legalLoginMessage').textContent = 'Access denied: you do not have legal rights';
+                    return;
+                }
+                localStorage.setItem('legalUserEmail', email);
+                localStorage.setItem('legalUserName', d.user.full_name || email);
+                // set ticket context so tickets.html works
+                localStorage.setItem('userDept', 'Legal');
+                localStorage.setItem('userEmail', email);
+                document.getElementById('legalUserName').textContent = d.user.full_name || email;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('portalContent').classList.remove('hidden');
+            } else {
+                document.getElementById('legalLoginMessage').textContent = d.message || 'Login failed';
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('legalUserEmail');
+            localStorage.removeItem('legalUserName');
+            localStorage.removeItem('userDept');
+            localStorage.removeItem('userEmail');
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('openTicketsBtn').addEventListener('click', () => {
+            window.location.href = 'tickets.html';
+        });
+
+        document.getElementById('showCasesBtn').addEventListener('click', () => {
+            const section = document.getElementById('casesSection');
+            section.classList.toggle('hidden');
+            if (!section.classList.contains('hidden')) {
+                loadCases();
+            }
+        });
+
+        // Cases management logic
+        function loadCases() {
+            const arr = JSON.parse(localStorage.getItem('legalCases') || '[]');
+            const list = document.getElementById('casesList');
+            if (!arr.length) {
+                list.innerHTML = '<p class="text-gray-500">No cases recorded.</p>';
+                return;
+            }
+            list.innerHTML = arr.map(c => `
+                <div class="p-4 bg-white rounded shadow">
+                    <h4 class="font-semibold">${c.title}</h4>
+                    <p class="text-sm text-gray-600">${c.description || ''}</p>
+                    <p class="text-xs mt-2"><strong>Status:</strong> ${c.status} | <strong>Date:</strong> ${new Date(c.createdAt).toLocaleString()}</p>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('caseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('caseTitle').value.trim();
+            const desc = document.getElementById('caseDesc').value.trim();
+            const status = document.getElementById('caseStatus').value;
+            if (!title) return;
+            const arr = JSON.parse(localStorage.getItem('legalCases') || '[]');
+            arr.push({ id: 'CASE-' + Math.random().toString(36).substr(2,6).toUpperCase(), title, description: desc, status, createdAt: new Date().toISOString() });
+            localStorage.setItem('legalCases', JSON.stringify(arr));
+            this.reset();
+            loadCases();
+        });
+
+        // initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            populateLegalUsers();
+            loadCases();
+        });
+    </script>
+</body>
+</html>

@@ -65,8 +65,6 @@
                 <button onclick="switchBranchSection('transactions')" class="sidebar-link w-full text-left px-4 py-3 rounded">💱 Transactions</button>
                 <button onclick="switchBranchSection('operations')" class="sidebar-link w-full text-left px-4 py-3 rounded">⚙️ Operations</button>
                 <button onclick="switchBranchSection('reports')" class="sidebar-link w-full text-left px-4 py-3 rounded">📈 Reports</button>
-                <button onclick="switchBranchSection('leave')" class="sidebar-link w-full text-left px-4 py-3 rounded">🏖️ Leave</button>
-                <button id="hodLeaveMgtNav" onclick="switchBranchSection('hodleave')" class="sidebar-link w-full text-left px-4 py-3 rounded hidden">👥 Manage Leave</button>
                 <button onclick="switchBranchSection('finance')" class="sidebar-link w-full text-left px-4 py-3 rounded">💰 Finance</button>
                 <button onclick="switchBranchSection('tickets')" class="sidebar-link w-full text-left px-4 py-3 rounded">🎫 Tickets</button>
             </nav>
@@ -82,17 +80,6 @@
                 
                 <!-- Stats Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                    <!-- Leave Remaining Card -->
-                    <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-purple-500 hover:shadow-lg transition">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm">Leave Remaining</p>
-                                <p class="text-3xl font-bold text-purple-600 mt-2" id="dashboardLeaveBalance">0</p>
-                            </div>
-                            <div class="text-5xl text-purple-200">🏖️</div>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-3">Available: <span class="font-semibold text-purple-600" id="leaveAvailable">0</span></p>
-                    </div>
 
                     <!-- Pending Claims Card -->
                     <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-orange-500 hover:shadow-lg transition">
@@ -131,27 +118,6 @@
                     </div>
                 </div>
 
-                <!-- Leave Balances -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">Leave Balance - Your Account</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
-                            <p class="text-gray-600 text-sm font-semibold">Annual Leave</p>
-                            <p class="text-3xl font-bold text-blue-600 mt-2" id="dashboardAnnualDays">0</p>
-                            <p class="text-xs text-gray-500 mt-1">days remaining</p>
-                        </div>
-                        <div class="text-center p-4 bg-red-50 rounded-lg border border-red-200">
-                            <p class="text-gray-600 text-sm font-semibold">Sick Leave</p>
-                            <p class="text-3xl font-bold text-red-600 mt-2" id="dashboardSickDays">0</p>
-                            <p class="text-xs text-gray-500 mt-1">days remaining</p>
-                        </div>
-                        <div class="text-center p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                            <p class="text-gray-600 text-sm font-semibold">Personal Leave</p>
-                            <p class="text-3xl font-bold text-yellow-600 mt-2" id="dashboardPersonalDays">0</p>
-                            <p class="text-xs text-gray-500 mt-1">days remaining</p>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- Disbursements (For Tellers) -->
@@ -282,93 +248,6 @@
                 </div>
             </div>
 
-            <!-- Leave Management -->
-            <div id="leave" class="content-section p-8">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-2xl font-bold">Leave Management</h2>
-                    <button onclick="showNewLeaveForm()" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded">+ Request Leave</button>
-                </div>
-                <div id="newLeaveForm" class="hidden card mb-4">
-                    <form id="leaveFormEl" class="space-y-3">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-sm font-medium">Name</label>
-                                <input id="leaveName" type="text" readonly class="w-full p-2 border rounded mt-1 bg-gray-100" />
-                            </div>
-                            <div>
-                                <label class="text-sm font-medium">Email</label>
-                                <input id="leaveEmail" type="email" readonly class="w-full p-2 border rounded mt-1 bg-gray-100" />
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-sm font-medium">Leave Type</label>
-                                <select id="leaveType" required class="p-2 border rounded w-full mt-1"><option value="Annual">Annual</option><option value="Sick">Sick</option><option value="Personal">Personal</option></select>
-                            </div>
-                            <div>
-                                <label class="text-sm font-medium">Start Date</label>
-                                <input id="leaveStartDate" type="date" required class="w-full p-2 border rounded mt-1" />
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-sm font-medium">End Date</label>
-                                <input id="leaveEndDate" type="date" required class="w-full p-2 border rounded mt-1" />
-                            </div>
-                            <div>
-                                <label class="text-sm font-medium">Days</label>
-                                <input id="leaveDays" type="number" min="0" required class="w-full input mt-1" placeholder="Calculated automatically" readonly />
-                                <p class="text-xs text-gray-500 mt-1">Excludes weekends and public holidays.</p>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-sm font-medium">Resume Work On</label>
-                                <input id="leaveResumeDate" type="date" required class="w-full p-2 border rounded mt-1" />
-                            </div>
-                        </div>
-                        <div>
-                            <label class="text-sm font-medium">Reason (optional)</label>
-                            <textarea id="leaveReason" rows="3" class="w-full p-2 border rounded mt-1" placeholder="Reason for leave"></textarea>
-                        </div>
-                        <div class="flex gap-2 justify-end">
-                            <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded" type="submit">Submit Request</button>
-                            <button type="button" class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded" onclick="hideNewLeaveForm()">Cancel</button>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="bg-white rounded-lg shadow-md overflow-hidden">
-                    <table class="w-full">
-                        <thead class="bg-gradient-to-r from-orange-600 to-orange-800 text-white"><tr><th class="p-3 text-left font-bold">📋 ID</th><th class="p-3 text-left font-bold">👤 Name</th><th class="p-3 text-left font-bold">📧 Email</th><th class="p-3 text-left font-bold">🏖️ Type</th><th class="p-3 text-left font-bold">📅 Start Date</th><th class="p-3 text-left font-bold">📅 End Date</th><th class="p-3 text-left font-bold">📅 Resume Date</th><th class="p-3 text-left font-bold">⏱️ Days</th><th class="p-3 text-left font-bold">✓ Status</th></tr></thead>
-                        <tbody id="leaveList"><tr><td class="p-4 text-center text-gray-400" colspan="9">No leave requests</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- HOD Leave Management -->
-            <div id="hodleave" class="content-section p-8" style="display:none;">
-                <h2 class="text-3xl font-bold mb-6">Manage Department Leave Requests</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="departmentEmployeesList">
-                    <p class="text-gray-500">Loading employees...</p>
-                </div>
-                <table class="w-full mt-6">
-                    <thead>
-                        <tr class="border-b-2">
-                            <th class="p-3 text-left">Employee</th>
-                            <th class="p-3 text-left">Type</th>
-                            <th class="p-3 text-left">Duration</th>
-                            <th class="p-3 text-left">From</th>
-                            <th class="p-3 text-left">Status</th>
-                            <th class="p-3 text-left">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="hodPendingLeaveList">
-                        <tr><td class="p-4 text-center" colspan="6">No pending requests</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
             <!-- Expense Claims -->
             <div id="finance" class="content-section p-8">
                 <div class="flex justify-between items-center mb-4">
@@ -453,10 +332,12 @@
                             <div>
                                 <label class="text-sm font-medium">Department</label>
                                 <select id="branchTicketDepartment" class="w-full p-2 border rounded mt-1">
-                                    <option value="Branch">Branch</option>
-                                    <option value="ICT">ICT</option>
-                                    <option value="Finance">Finance</option>
-                                    <option value="Admin">Admin</option>
+                                    <option value="branch">Branch</option>
+                                    <option value="ict">ICT</option>
+                                    <option value="finance">Finance</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="customer service">Customer Service</option>
+                                    <option value="legal">Legal</option>
                                 </select>
                             </div>
                             <div>
@@ -483,10 +364,6 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="text-sm font-medium">Due Date (optional)</label>
-                                <input id="branchTicketDueDate" type="date" class="w-full p-2 border rounded mt-1" />
-                            </div>
-                            <div>
                                 <label class="text-sm font-medium">Attachment (optional)</label>
                                 <input id="branchTicketAttachment" type="file" class="w-full mt-1" />
                             </div>
@@ -502,6 +379,12 @@
                     </form>
                 </div>
                 <div class="bg-white rounded shadow p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="text-sm font-semibold">Tickets</div>
+                        <div>
+                            <button id="branchShowMineBtn" onclick="toggleBranchShowMine()" class="px-3 py-1 bg-gray-100 rounded text-sm">Show My Raised</button>
+                        </div>
+                    </div>
                     <table class="w-full">
                         <thead class="bg-gray-100">
                             <tr>
@@ -510,6 +393,7 @@
                                 <th class="p-3 text-left">Type</th>
                                 <th class="p-3 text-left">Priority</th>
                                 <th class="p-3 text-left">Created</th>
+                                <th class="p-3 text-left">Created By</th>
                                 <th class="p-3 text-left">Status</th>
                                 <th class="p-3 text-left">Actions</th>
                             </tr>
@@ -535,8 +419,6 @@
             else if (id === 'transactions') loadTransactions();
             else if (id === 'operations') loadOperations();
             else if (id === 'reports') loadReports();
-            else if (id === 'leave') loadLeaveRequests();
-            else if (id === 'hodleave') loadHodLeaveManagement();
             else if (id === 'finance') loadClaims();
             else if (id === 'tickets') loadBranchTickets();
         }
@@ -554,106 +436,7 @@
             document.getElementById('newOperationForm').classList.add('hidden');
         }
 
-        // HOD Leave Management Functions
-        function loadHodLeaveManagement() {
-            try {
-                const userDept = localStorage.getItem('branchUserDept') || 'Branch';
-                const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-                const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-                
-                // Get employees in this department
-                const deptEmployees = employees.filter(e => (e.department || '').toLowerCase() === userDept.toLowerCase());
-                
-                // Display employees with leave balances
-                const empList = document.getElementById('departmentEmployeesList');
-                if (empList) {
-                    if (deptEmployees.length === 0) {
-                        empList.innerHTML = '<p class="text-gray-500">No employees in this department</p>';
-                    } else {
-                        empList.innerHTML = deptEmployees.map(emp => `
-                            <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-lg border border-purple-200">
-                                <p class="font-semibold text-gray-900">${emp.name || emp.full_name || 'Unknown'}</p>
-                                <p class="text-xs text-gray-600 mb-3">${emp.email || ''}</p>
-                                <div class="space-y-2 text-sm">
-                                    <div class="flex justify-between"><span>Annual:</span><span class="font-bold text-purple-600">${emp.leaveBalances?.annual || 0} days</span></div>
-                                    <div class="flex justify-between"><span>Sick:</span><span class="font-bold text-red-600">${emp.leaveBalances?.sick || 0} days</span></div>
-                                </div>
-                            </div>
-                        `).join('');
-                    }
-                }
-                
-                // Get pending leave requests for this department
-                const pendingRequests = leaveRequests.filter(lr => {
-                    const empInDept = deptEmployees.some(e => (e.email || '').toLowerCase() === (lr.email || '').toLowerCase());
-                    return empInDept && (lr.status === 'Pending' || !lr.hodApprovalStatus) && lr.hodApprovalStatus !== 'approved' && lr.hodApprovalStatus !== 'rejected';
-                });
-                
-                // Display pending requests
-                const pendingList = document.getElementById('hodPendingLeaveList');
-                if (pendingList) {
-                    if (pendingRequests.length === 0) {
-                        pendingList.innerHTML = '<tr><td class="p-4 text-center" colspan="6">No pending requests</td></tr>';
-                    } else {
-                        pendingList.innerHTML = pendingRequests.map(lr => {
-                            const startDate = new Date(lr.startDate);
-                            const endDate = new Date(lr.endDate);
-                            const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
-                            return `
-                                <tr class="border-b hover:bg-gray-50">
-                                    <td class="p-3">${lr.name || 'Unknown'}</td>
-                                    <td class="p-3"><span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-sm">${lr.type}</span></td>
-                                    <td class="p-3">${duration} days</td>
-                                    <td class="p-3">${startDate.toLocaleDateString()}</td>
-                                    <td class="p-3"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-sm">Pending Review</span></td>
-                                    <td class="p-3 space-x-2">
-                                        <button onclick="window.approveHodLeave('${lr.id}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button>
-                                        <button onclick="window.rejectHodLeave('${lr.id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button>
-                                    </td>
-                                </tr>
-                            `;
-                        }).join('');
-                    }
-                }
-            } catch (e) {
-                console.error('[HOD LEAVE] Error:', e);
-            }
-        }
         
-        window.approveHodLeave = function(leaveId) {
-            if (!confirm('Approve this leave request?')) return;
-            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-            const lr = leaveRequests.find(r => r.id === leaveId);
-            if (!lr) { alert('Leave request not found'); return; }
-            
-            lr.hodApprovalStatus = 'approved';
-            lr.hodApprovedAt = new Date().toISOString();
-            lr.hodApprovedBy = localStorage.getItem('branchUserEmail');
-            lr.status = 'HOD Approved - Pending Admin';
-            
-            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
-            alert('Leave request approved by HOD. Now pending admin final approval.');
-            loadHodLeaveManagement();
-        };
-        
-        window.rejectHodLeave = function(leaveId) {
-            const reason = prompt('Enter rejection reason:');
-            if (!reason) return;
-            
-            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-            const lr = leaveRequests.find(r => r.id === leaveId);
-            if (!lr) { alert('Leave request not found'); return; }
-            
-            lr.hodApprovalStatus = 'rejected';
-            lr.hodRejectedAt = new Date().toISOString();
-            lr.hodRejectedBy = localStorage.getItem('branchUserEmail');
-            lr.hodRejectionReason = reason;
-            lr.status = 'Rejected by HOD';
-            
-            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
-            alert('Leave request rejected by HOD.');
-            loadHodLeaveManagement();
-        };
 
         function branchLogout() {
             localStorage.removeItem('branchUserName');
@@ -705,6 +488,7 @@
                 const displayName = user.full_name || user.name || user.username || user.email;
                 localStorage.setItem('branchUserName', displayName);
                 localStorage.setItem('branchUserEmail', user.email);
+                localStorage.setItem('branchUserId', user.id || user.email);
                 localStorage.setItem('branchUserRole', user.role);
                 localStorage.setItem('branchUserDept', user.department || 'Branch');
                 localStorage.setItem('userDept', user.department || 'Branch');
@@ -715,16 +499,6 @@
                 document.getElementById('branchUserDisplay').textContent = localStorage.getItem('branchUserName');
                 document.getElementById('branchRoleDisplay').textContent = localStorage.getItem('branchUserRole');
 
-                // Show HOD button only for HOD users
-                const hodLeaveMgtNav = document.getElementById('hodLeaveMgtNav');
-                const branchUserRole = localStorage.getItem('branchUserRole');
-                if (hodLeaveMgtNav) {
-                    if (branchUserRole && branchUserRole.includes('HOD')) {
-                        hodLeaveMgtNav.classList.remove('hidden');
-                    } else {
-                        hodLeaveMgtNav.classList.add('hidden');
-                    }
-                }
 
                 // Show form buttons based on role
                 const tellerOnly = document.getElementById('newTransactionBtn');
@@ -732,24 +506,6 @@
                 if (user.role === 'Teller') { if(tellerOnly) tellerOnly.classList.remove('hidden'); }
                 else if (user.role === 'Operations') { if(opsOnly) opsOnly.classList.remove('hidden'); }
 
-                // Fetch and store employee data for HOD leave management
-                try {
-                    const usersResp = await fetch('/api/users');
-                    if (usersResp && usersResp.status === 200) {
-                        const usersData = await usersResp.json();
-                        const employeeList = (usersData.users || []).map(u => ({
-                            id: u.id,
-                            name: u.full_name || u.name,
-                            email: u.email,
-                            role: u.role,
-                            department: u.department,
-                            leaveBalances: u.leaveBalances || { annual: 21, sick: 10 }
-                        }));
-                        localStorage.setItem('employees', JSON.stringify(employeeList));
-                    }
-                } catch (e) {
-                    console.warn('Could not fetch employees:', e);
-                }
 
                 loadBranchDashboard();
             }catch(err){ console.error('Branch login error', err); document.getElementById('branchLoginError').textContent = 'Login error'; document.getElementById('branchLoginError').classList.remove('hidden'); }
@@ -760,10 +516,7 @@
                 const userName = localStorage.getItem('branchUserName') || 'User';
                 const userEmail = localStorage.getItem('branchUserEmail') || '';
             
-                // Get employees and find current user's leave balance
-                const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-                const currentUser = employees.find(e => e.email === userEmail);
-                const leaveBalance = currentUser?.leaveBalances || { Annual: 0, Sick: 0, Personal: 0 };
+                // (leave balance computation removed)
             
                 // Get claims
                 const claims = JSON.parse(localStorage.getItem('claims') || '[]');
@@ -776,32 +529,16 @@
                 const userTickets = branchTickets.filter(t => t.email === userEmail);
                 const openTickets = userTickets.filter(t => t.status !== 'Closed').length;
             
-                // Get leave requests
-                const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-                const userLeave = leaveRequests.filter(l => l.email === userEmail);
-                const totalLeave = leaveBalance.Annual + leaveBalance.Sick + leaveBalance.Personal;
             
                 // Update top stats
-                document.getElementById('dashboardLeaveBalance').textContent = Math.max(totalLeave, 0);
                 document.getElementById('dashboardPendingClaims').textContent = pendingClaims;
                 document.getElementById('dashboardOpenTickets').textContent = openTickets;
                 document.getElementById('dashboardApprovedClaims').textContent = approvedClaims;
             
-                // Update leave breakdown
-                document.getElementById('dashboardAnnualDays').textContent = leaveBalance.Annual;
-                document.getElementById('dashboardSickDays').textContent = leaveBalance.Sick;
-                document.getElementById('dashboardPersonalDays').textContent = leaveBalance.Personal;
-            
-                const maxDays = 30;
-                document.getElementById('dashboardAnnualBar').style.width = ((leaveBalance.Annual / maxDays) * 100) + '%';
-                document.getElementById('dashboardSickBar').style.width = ((leaveBalance.Sick / 10) * 100) + '%';
-                document.getElementById('dashboardPersonalBar').style.width = ((leaveBalance.Personal / 10) * 100) + '%';
+// leave breakdown removed from dashboard
             
                 // Recent activity
                 const activities = [];
-                userLeave.slice(-3).reverse().forEach(l => {
-                    activities.push(`📅 Leave: ${l.type} (${l.days} days) - ${l.status}`);
-                });
                 userClaims.slice(-2).reverse().forEach(c => {
                     activities.push(`💰 Claim: KSH ${parseFloat(c.amount).toLocaleString('en-KE', {minimumFractionDigits: 2})} - ${c.status}`);
                 });
@@ -963,9 +700,34 @@
             alert('Report generated and sent to admin email');
         }
 
+        let branchShowMine = false;
+
+        function toggleBranchShowMine(){
+            branchShowMine = !branchShowMine;
+            const btn = document.getElementById('branchShowMineBtn');
+            if(btn) btn.textContent = branchShowMine ? 'Showing: My Raised' : 'Show My Raised';
+            loadBranchTickets();
+        }
+
         function loadBranchTickets() {
             const allTickets = JSON.parse(localStorage.getItem('tickets') || '[]');
-            const branchTickets = allTickets.filter(t => (t.department || '').toLowerCase() === 'branch');
+            const currentUserId = localStorage.getItem('branchUserId') || localStorage.getItem('branchUserEmail');
+            let branchTickets = [];
+            if(branchShowMine && currentUserId){
+                // show only tickets created by this user
+                branchTickets = allTickets.filter(t => {
+                    const createdId = (t.created_by_id || t.createdById || t.created_by_email || t.createdByEmail || t.email || '').toString().toLowerCase();
+                    return createdId === currentUserId.toLowerCase();
+                });
+            } else {
+                // Include tickets for department 'branch' as well as tickets created by or assigned to the current user
+                branchTickets = allTickets.filter(t => {
+                    const dept = (t.department || '').toLowerCase();
+                    const assigned = (t.assigned_to || t.assignedTo || '').toString().toLowerCase();
+                    const createdId = (t.created_by_id || t.createdById || t.created_by_email || t.createdByEmail || t.email || '').toString().toLowerCase();
+                    return dept === 'branch' || (currentUserId && (assigned === currentUserId.toLowerCase() || createdId === currentUserId.toLowerCase()));
+                });
+            }
             const tbody = document.getElementById('branchTicketsList');
             
             if (branchTickets.length === 0) {
@@ -973,24 +735,29 @@
                 return;
             }
             
-            tbody.innerHTML = branchTickets.map(t => `
-                <tr class="hover:bg-gray-50">
-                    <td class="p-3">${t.id}</td>
-                    <td class="p-3">${t.subject || ''}</td>
-                    <td class="p-3">${t.type || ''}</td>
-                    <td class="p-3"><span class="px-2 py-1 rounded text-xs font-semibold ${t.priority === 'High' ? 'bg-red-100 text-red-800' : t.priority === 'Critical' ? 'bg-red-200 text-red-900' : 'bg-gray-100 text-gray-800'}">${t.priority || 'Low'}</span></td>
-                    <td class="p-3">${t.createdDate || (t.timestamp ? t.timestamp.split('T')[0] : '')}</td>
-                    <td class="p-3"><span class="px-2 py-1 rounded text-xs font-semibold ${t.status === 'Open' ? 'bg-yellow-100 text-yellow-800' : t.status === 'Closed' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}">${t.status}</span></td>
-                    <td class="p-3">
-                        <div class="flex items-center gap-2">
-                            <button onclick="viewTicketDetails('${t.id}')" class="text-blue-600 hover:underline text-sm">View</button>
-                            <button onclick="branchTicketAction('${t.id}','resolve')" class="text-yellow-600 hover:underline text-sm">Resolve</button>
-                            <button onclick="branchTicketAction('${t.id}','close')" class="text-green-600 hover:underline text-sm">Close</button>
-                            <button onclick="branchCommentTicket('${t.id}')" class="text-gray-600 hover:underline text-sm">Comment</button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = branchTickets.map(t => {
+                const creatorName = t.created_by || t.name || t.email?.split('@')[0] || 'Unknown';
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-3">${t.id}</td>
+                        <td class="p-3">${t.subject || ''}</td>
+                        <td class="p-3">${t.type || ''}</td>
+                        <td class="p-3"><span class="px-2 py-1 rounded text-xs font-semibold ${t.priority === 'High' ? 'bg-red-100 text-red-800' : t.priority === 'Critical' ? 'bg-red-200 text-red-900' : 'bg-gray-100 text-gray-800'}">${t.priority || 'Low'}</span></td>
+                        <td class="p-3">${t.createdDate || (t.timestamp ? t.timestamp.split('T')[0] : '')}</td>
+                        <td class="p-3">${creatorName}</td>
+                        <td class="p-3"><span class="px-2 py-1 rounded text-xs font-semibold ${t.status === 'Open' ? 'bg-yellow-100 text-yellow-800' : t.status === 'Closed' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}">${t.status}</span></td>
+                        <td class="p-3">
+                            <div class="flex items-center gap-2">
+                                <button onclick="viewTicketDetails('${t.id}')" class="text-blue-600 hover:underline text-sm">View</button>
+                                <button onclick="branchTicketAction('${t.id}','resolve')" class="text-yellow-600 hover:underline text-sm">Resolve</button>
+                                <button onclick="branchTicketAction('${t.id}','close')" class="text-green-600 hover:underline text-sm">Close</button>
+                                <button onclick="branchCommentTicket('${t.id}')" class="text-gray-600 hover:underline text-sm">Comment</button>
+                                <button onclick="branchReassignTicket('${t.id}')" class="text-indigo-600 hover:underline text-sm">Reassign</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function pushSentEmail(to, subject, body){ const sent = JSON.parse(localStorage.getItem('sentEmails')||'[]'); sent.push({to,subject,body,sentAt:new Date().toISOString()}); localStorage.setItem('sentEmails', JSON.stringify(sent)); }
@@ -998,8 +765,14 @@
         function branchTicketAction(ticketId, action){
             const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
             const employees = JSON.parse(localStorage.getItem('employees')||'[]');
-            const t = tickets.find(x=>x.id===ticketId);
+            const id = parseInt(ticketId) || ticketId;
+            const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId));
             if(!t){ alert('Ticket not found'); return; }
+            const actorDept = (localStorage.getItem('branchUserDept')||'').toLowerCase();
+            if((t.department||'').toLowerCase() !== actorDept){
+                alert('You can only operate on tickets for your department');
+                return;
+            }
             const actorId = localStorage.getItem('branchUserEmail') || localStorage.getItem('branchUserName') || 'Branch-User';
             const actorName = localStorage.getItem('branchUserName') || actorId;
             if(action==='resolve'){
@@ -1018,7 +791,8 @@
         function branchCommentTicket(ticketId){
             const note = prompt('Add comment:'); if(!note) return;
             const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
-            const t = tickets.find(x=>x.id===ticketId); if(!t){ alert('Ticket not found'); return; }
+            const id = parseInt(ticketId) || ticketId;
+            const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId)); if(!t){ alert('Ticket not found'); return; }
             const actorId = localStorage.getItem('branchUserEmail') || localStorage.getItem('branchUserName') || 'Branch-User';
             const actorName = localStorage.getItem('branchUserName') || actorId;
             t.history = t.history||[]; t.history.push({ action: 'comment', by: actorId, byName: actorName, at: new Date().toISOString(), notes: note });
@@ -1030,7 +804,8 @@
         // Detailed ticket view for Branch portal
         function viewTicketDetails(ticketId){
             const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
-            const t = tickets.find(x=>x.id===ticketId);
+            const id = parseInt(ticketId) || ticketId;
+            const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId));
             if(!t){ alert('Ticket not found'); return; }
 
             let modal = document.getElementById('branchTicketModal');
@@ -1162,64 +937,7 @@
             loadBranchDashboard();
         });
 
-        // Auto-create demo users on first load if needed
-        // Leave helpers (shared)
-        const PUBLIC_HOLIDAYS = ['2026-01-01'];
-        function isPublicHoliday(dateStr) { return PUBLIC_HOLIDAYS.includes(dateStr); }
-        function formatDateISO(d) { const yyyy = d.getFullYear(); const mm = String(d.getMonth()+1).padStart(2,'0'); const dd = String(d.getDate()).padStart(2,'0'); return `${yyyy}-${mm}-${dd}`; }
-        function calculateLeaveDays() {
-            const startVal = document.getElementById('leaveStartDate').value;
-            const endVal = document.getElementById('leaveEndDate').value;
-            const daysEl = document.getElementById('leaveDays');
-            if (!startVal || !endVal) { if(daysEl) daysEl.value = 0; return 0; }
-            const start = new Date(startVal + 'T00:00:00');
-            const end = new Date(endVal + 'T00:00:00');
-            if (end < start) { if(daysEl) daysEl.value = 0; return 0; }
-            let count = 0;
-            for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
-                const day = d.getDay();
-                if (day === 0 || day === 6) continue;
-                const iso = formatDateISO(d);
-                if (isPublicHoliday(iso)) continue;
-                count++;
-            }
-            if(daysEl) daysEl.value = count;
-            return count;
-        }
-        try { document.getElementById('leaveStartDate').addEventListener('change', calculateLeaveDays); } catch(e){}
-        try { document.getElementById('leaveEndDate').addEventListener('change', calculateLeaveDays); } catch(e){}
 
-        function getNextId(key){ const next = JSON.parse(localStorage.getItem('nextIds') || '{}'); if(!next[key]) next[key]=1; const id = next[key]++; localStorage.setItem('nextIds', JSON.stringify(next)); return String(id); }
-
-        function showNewLeaveForm(){
-            try { document.getElementById('leaveName').value = localStorage.getItem('branchUserName')||''; } catch(e){}
-            try { document.getElementById('leaveEmail').value = localStorage.getItem('branchUserEmail')||''; } catch(e){}
-            document.getElementById('newLeaveForm').classList.remove('hidden');
-            updateLeaveTypeBalanceDisplay();
-        }
-        function hideNewLeaveForm(){ document.getElementById('newLeaveForm').classList.add('hidden'); }
-
-        function loadLeaveRequests(){
-            const reqs = JSON.parse(localStorage.getItem('leaveRequests')||'[]');
-            const isAdmin = localStorage.getItem('isAdmin')==='true';
-            const userEmail = localStorage.getItem('branchUserEmail')||localStorage.getItem('userEmail');
-            const filtered = isAdmin ? reqs : reqs.filter(r => (r.email||'') === (userEmail||''));
-            const tbody = document.getElementById('leaveList');
-            if (!tbody) return;
-            if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-gray-400">No leave requests</td></tr>'; return; }
-            const statusBadge = {'Pending': 'bg-yellow-100 text-yellow-800', 'Approved': 'bg-green-100 text-green-800', 'Rejected': 'bg-red-100 text-red-800'};
-            const leaveEmojis = {'Annual': '🏖️', 'Sick': '🏥', 'Personal': '📅', 'Maternity': '👶'};
-            tbody.innerHTML = filtered.map(r => `<tr class="bg-orange-50 border-l-4 border-orange-600 hover:shadow-md transition border-b"><td class="p-3 font-bold text-gray-900">${r.id}</td><td class="p-3 text-gray-800">${r.name||''}</td><td class="p-3 text-gray-600 text-sm">${r.email||''}</td><td class="p-3"><span class="text-lg">${leaveEmojis[r.type] || '📋'}</span> ${r.type}</td><td class="p-3 text-gray-700">${r.startDate||''}</td><td class="p-3 text-gray-700">${r.endDate||''}</td><td class="p-3 text-gray-700">${r.resumeDate||''}</td><td class="p-3 font-bold text-gray-900">${r.days} days</td><td class="p-3"><span class="px-3 py-1 rounded-full text-xs font-bold ${statusBadge[r.status] || 'bg-gray-100 text-gray-800'}">${r.status}</span></td></tr>`).join('');
-        }
-
-        document.addEventListener('click', function(e){ if(e.target && e.target.matches && e.target.matches('#leaveListRefresh')) loadLeaveRequests(); });
-
-        document.addEventListener('submit', function(e){ if(e.target && e.target.id === 'leaveFormEl'){ e.preventDefault(); const id = getNextId('leaveRequests'); const start = document.getElementById('leaveStartDate').value; const end = document.getElementById('leaveEndDate').value; const resume = document.getElementById('leaveResumeDate').value; const daysCalculated = calculateLeaveDays(); if(daysCalculated <= 0){ alert('Invalid leave range or zero working days selected.'); return; } const req = { id, name: localStorage.getItem('branchUserName')||'', email: localStorage.getItem('branchUserEmail')||localStorage.getItem('userEmail'), type: document.getElementById('leaveType').value, days: daysCalculated, startDate: start, endDate: end, resumeDate: resume, reason: document.getElementById('leaveReason').value||'', status: 'Pending', approverDept: 'Admin', timestamp: new Date().toISOString() }; const reqs = JSON.parse(localStorage.getItem('leaveRequests')||'[]'); reqs.push(req); localStorage.setItem('leaveRequests', JSON.stringify(reqs)); hideNewLeaveForm(); e.target.reset(); loadLeaveRequests(); alert('Leave request submitted: '+id); } });
-
-        function updateLeaveTypeBalanceDisplay(){ const type = (document.getElementById('leaveType').value||'').toLowerCase(); const email = (localStorage.getItem('branchUserEmail')||localStorage.getItem('userEmail')||'').toLowerCase(); const employees = JSON.parse(localStorage.getItem('employees')||'[]'); const u = employees.find(e=> (e.email||'').toLowerCase()===email); let val = 0; if(u && u.leaveBalances){ if(type==='annual') val = u.leaveBalances.annual||0; else if(type==='sick') val = u.leaveBalances.sick||0; else if(type==='personal') val = u.leaveBalances.personal||0; } let helper = document.getElementById('leaveTypeHelper'); if(!helper){ helper = document.createElement('p'); helper.id = 'leaveTypeHelper'; helper.className = 'text-xs text-gray-500 mt-1'; document.getElementById('leaveType').parentNode.appendChild(helper); } helper.textContent = 'Available balance: ' + val + ' days'; }
-        try{ document.getElementById('leaveType').addEventListener('change', updateLeaveTypeBalanceDisplay); } catch(e){}
-
-        // --- Expense Claims Functions ---
         function showNewClaimForm(){ 
             document.getElementById('claimName').value = localStorage.getItem('branchUserName')||'';
             document.getElementById('claimEmail').value = localStorage.getItem('branchUserEmail')||'';
@@ -1344,7 +1062,9 @@
         // Handle Branch ticket form submission
         document.getElementById('branchTicketFormEl').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const ticketId = 'TICK-' + Math.random().toString(36).slice(2, 9).toUpperCase();
+            const nextIds = JSON.parse(localStorage.getItem('nextIds') || '{"ticketCounter": 10000}');
+            const ticketId = ++nextIds.ticketCounter;
+            localStorage.setItem('nextIds', JSON.stringify(nextIds));
             const toDept = document.getElementById('branchTicketDepartment').value;
             const creatorName = localStorage.getItem('branchUserName') || 'Unknown';
             const creatorEmail = localStorage.getItem('branchUserEmail') || '';
@@ -1373,6 +1093,31 @@
                         const leastLoadedUser = deptUsers.find(u => u.email === leastLoadedEmail);
                         assignedAgent = leastLoadedUser ? (leastLoadedUser.full_name || leastLoadedUser.name || leastLoadedUser.email) : 'Unassigned';
                     }
+                }
+
+                function branchReassignTicket(ticketId){
+                    const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
+                    const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                    const id = parseInt(ticketId) || ticketId;
+                    const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId));
+                    if(!t){ alert('Ticket not found'); return; }
+                    const actorDept = (localStorage.getItem('branchUserDept')||'').toLowerCase();
+                    if((t.department||'').toLowerCase() !== actorDept){ alert('You can only operate on tickets for your department'); return; }
+                    const candidates = employees.filter(e => (e.department||'').toLowerCase() === actorDept && e.id);
+                    if(candidates.length === 0){ alert('No available assignees in your department'); return; }
+                    let list = 'Select assignee by number:\n';
+                    candidates.forEach((c,i)=> list += `${i+1}. ${c.name} <${c.email}>\n`);
+                    const sel = prompt(list);
+                    if(!sel) return;
+                    const idx = parseInt(sel)-1;
+                    if(idx < 0 || idx >= candidates.length){ alert('Invalid selection'); return; }
+                    const assignee = candidates[idx];
+                    t.assignedTo = assignee.id; t.assignedToName = assignee.name; t.assignedDept = assignee.department || t.department; t.assignedAt = new Date().toISOString();
+                    t.history = t.history || [];
+                    t.history.push({ action: 'reassigned', by: localStorage.getItem('branchUserEmail')||localStorage.getItem('branchUserName')||'', byName: localStorage.getItem('branchUserName')||'', at: new Date().toISOString(), notes: 'Reassigned to '+assignee.name });
+                    localStorage.setItem('tickets', JSON.stringify(tickets));
+                    alert('Ticket reassigned to ' + assignee.name);
+                    loadBranchTickets();
                 }
             } catch (err) {
                 console.warn('Auto-assignment failed, leaving unassigned:', err);

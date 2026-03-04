@@ -61,14 +61,10 @@
 
             <nav class="space-y-2">
                 <button onclick="switchIctSection('dashboard')" class="sidebar-link active w-full text-left px-4 py-3 rounded">📊 Dashboard</button>
-                <button onclick="switchIctSection('support')" class="sidebar-link w-full text-left px-4 py-3 rounded">🛠️ Support Tickets</button>
                 <button onclick="switchIctSection('infrastructure')" class="sidebar-link w-full text-left px-4 py-3 rounded">🖥️ Infrastructure</button>
-                <button onclick="switchIctSection('systems')" class="sidebar-link w-full text-left px-4 py-3 rounded">⚙️ Systems</button>
-                <button onclick="switchIctSection('reports')" class="sidebar-link w-full text-left px-4 py-3 rounded">📈 Reports</button>
-                <button onclick="switchIctSection('leave')" class="sidebar-link w-full text-left px-4 py-3 rounded">🏖️ Leave</button>
-                <button id="hodLeaveMgtNav" onclick="switchIctSection('hodleave')" class="sidebar-link w-full text-left px-4 py-3 rounded hidden">👥 Manage Leave</button>
                 <button onclick="switchIctSection('finance')" class="sidebar-link w-full text-left px-4 py-3 rounded">💰 Finance</button>
                 <button onclick="switchIctSection('tickets')" class="sidebar-link w-full text-left px-4 py-3 rounded">🎫 Tickets</button>
+                <button onclick="switchIctSection('notifications')" class="sidebar-link w-full text-left px-4 py-3 rounded">🔔 Notifications</button>
             </nav>
             <div class="mt-8 pt-8 border-t border-cyan-600">
                 <button onclick="ictLogout()" class="w-full bg-red-600 hover:bg-red-700 px-4 py-2 rounded">🚪 Logout</button>
@@ -106,17 +102,6 @@
                         <p class="text-xs text-gray-400 mt-3">Status: <span class="font-semibold text-green-600" id="uptimeStatus">Excellent</span></p>
                     </div>
 
-                    <!-- My Leave Balance Card -->
-                    <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-purple-500 hover:shadow-lg transition">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-gray-500 text-sm">My Leave Balance</p>
-                                <p class="text-3xl font-bold text-purple-600 mt-2" id="dashboardLeaveIct">0</p>
-                            </div>
-                            <div class="text-5xl text-purple-200">🏖️</div>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-3">Days: <span class="font-semibold text-purple-600" id="leaveCount">0</span></p>
-                    </div>
 
                     <!-- Claims Status Card -->
                     <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-orange-500 hover:shadow-lg transition">
@@ -131,50 +116,6 @@
                     </div>
                 </div>
 
-                <!-- Leave Balances -->
-                <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">Leave Balance - Your Account</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
-                            <p class="text-gray-600 text-sm font-semibold">Annual Leave</p>
-                            <p class="text-3xl font-bold text-blue-600 mt-2" id="balAnnual">0</p>
-                            <p class="text-xs text-gray-500 mt-1">days remaining</p>
-                        </div>
-                        <div class="text-center p-4 bg-red-50 rounded-lg border border-red-200">
-                            <p class="text-gray-600 text-sm font-semibold">Sick Leave</p>
-                            <p class="text-3xl font-bold text-red-600 mt-2" id="balSick">0</p>
-                            <p class="text-xs text-gray-500 mt-1">days remaining</p>
-                        </div>
-                        <div class="text-center p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                            <p class="text-gray-600 text-sm font-semibold">Personal Leave</p>
-                            <p class="text-3xl font-bold text-yellow-600 mt-2" id="balPersonal">0</p>
-                            <p class="text-xs text-gray-500 mt-1">days remaining</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Support Tickets -->
-            <div id="support" class="content-section p-8">
-                <h2 class="text-2xl font-bold mb-6">Support Tickets</h2>
-                <button onclick="showNewTicketForm()" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded mb-4">➕ New Ticket</button>
-                <div class="bg-white rounded shadow">
-                    <table class="w-full">
-                        <thead class="bg-gray-100">
-                            <tr>
-                                <th class="p-3 text-left">Ticket ID</th>
-                                <th class="p-3 text-left">Issue</th>
-                                <th class="p-3 text-left">Priority</th>
-                                <th class="p-3 text-left">Status</th>
-                                <th class="p-3 text-left">Assigned To</th>
-                                <th class="p-3 text-left">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="supportTicketsList">
-                            <tr><td class="p-4 text-center" colspan="6">No tickets</td></tr>
-                        </tbody>
-                    </table>
-                </div>
             </div>
 
             <!-- Infrastructure -->
@@ -266,54 +207,6 @@
                 </div>
             </div>
 
-            <!-- Systems -->
-            <div id="systems" class="content-section p-8">
-                <h2 class="text-2xl font-bold mb-6">System Administration</h2>
-                <div class="bg-white rounded shadow p-6">
-                    <div class="space-y-4">
-                        <div class="flex justify-between items-center p-3 border-b">
-                            <span class="font-semibold">Database Backups</span>
-                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">Backup Now</button>
-                        </div>
-                        <div class="flex justify-between items-center p-3 border-b">
-                            <span class="font-semibold">Security Updates</span>
-                            <span class="text-green-600">✓ Up to Date</span>
-                        </div>
-                        <div class="flex justify-between items-center p-3 border-b">
-                            <span class="font-semibold">System Logs</span>
-                            <button class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">View Logs</button>
-                        </div>
-                        <div class="flex justify-between items-center p-3">
-                            <span class="font-semibold">Performance Metrics</span>
-                            <button class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-sm">Monitor</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Reports -->
-            <div id="reports" class="content-section p-8">
-                <h2 class="text-2xl font-bold mb-6">Reports</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded shadow">
-                        <h3 class="font-semibold mb-2">Monthly Uptime</h3>
-                        <p class="text-2xl font-bold text-green-600">99.8%</p>
-                    </div>
-                    <div class="bg-white p-6 rounded shadow">
-                        <h3 class="font-semibold mb-2">Tickets Resolved</h3>
-                        <p class="text-2xl font-bold text-blue-600">45</p>
-                    </div>
-                    <div class="bg-white p-6 rounded shadow">
-                        <h3 class="font-semibold mb-2">Avg Response Time</h3>
-                        <p class="text-2xl font-bold text-orange-600">2.5 hrs</p>
-                    </div>
-                    <div class="bg-white p-6 rounded shadow">
-                        <h3 class="font-semibold mb-2">Critical Issues</h3>
-                        <p class="text-2xl font-bold text-red-600">0</p>
-                    </div>
-                </div>
-            </div>
-
 <!-- Expense Claims -->
             <div id="finance" class="content-section p-8">
                 <div class="flex justify-between items-center mb-4">
@@ -365,6 +258,12 @@
                 </div>
 
                 <div class="bg-white rounded shadow p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="text-sm font-semibold">Tickets</div>
+                        <div>
+                            <button id="ictShowMineBtn" onclick="toggleIctShowMine()" class="px-3 py-1 bg-gray-100 rounded text-sm">Show My Raised</button>
+                        </div>
+                    </div>
                     <table class="w-full">
                         <thead class="bg-gradient-to-r from-blue-600 to-blue-800 text-white"><tr><th class="p-3 text-left font-bold">📋 ID</th><th class="p-3 text-left font-bold">👤 Name</th><th class="p-3 text-left font-bold">📧 Email</th><th class="p-3 text-left font-bold">💰 Type</th><th class="p-3 text-left font-bold">💵 Amount</th><th class="p-3 text-left font-bold">📅 Date</th><th class="p-3 text-left font-bold">✓ Status</th></tr></thead>
                         <tbody id="claimsList"><tr><td class="p-4 text-center" colspan="7">No claims</td></tr></tbody>
@@ -398,10 +297,12 @@
                             <div>
                                 <label class="text-sm font-medium">Department</label>
                                 <select id="ictTicketDepartment" class="w-full p-2 border rounded mt-1">
-                                    <option value="Branch">Branch</option>
-                                    <option value="ICT">ICT</option>
-                                    <option value="Finance">Finance</option>
-                                    <option value="Admin">Admin</option>
+                                    <option value="branch">Branch</option>
+                                    <option value="ict">ICT</option>
+                                    <option value="finance">Finance</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="customer service">Customer Service</option>
+                                    <option value="legal">Legal</option>
                                 </select>
                             </div>
                             <div>
@@ -428,10 +329,6 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="text-sm font-medium">Due Date (optional)</label>
-                                <input id="ictTicketDueDate" type="date" class="w-full p-2 border rounded mt-1" />
-                            </div>
-                            <div>
                                 <label class="text-sm font-medium">Attachment (optional)</label>
                                 <input id="ictTicketAttachment" type="file" class="w-full mt-1" />
                             </div>
@@ -452,9 +349,12 @@
                             <tr>
                                 <th class="p-3 text-left">ID</th>
                                 <th class="p-3 text-left">Subject</th>
-                                <th class="p-3 text-left">Status</th>
+                                <th class="p-3 text-left">Type</th>
                                 <th class="p-3 text-left">Priority</th>
+                                <th class="p-3 text-left">Created By</th>
+                                <th class="p-3 text-left">Status</th>
                                 <th class="p-3 text-left">Date</th>
+                                <th class="p-3 text-left">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="ictTicketsList">
@@ -463,6 +363,17 @@
                     </table>
                                 <tr><td class="p-4 text-center" colspan="7">No tickets</td></tr>
             </div>
+
+            <!-- Notifications -->
+            <div id="notifications" class="content-section p-8">
+                <h2 class="text-3xl font-bold mb-6">Notifications</h2>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div id="notificationsList" class="space-y-3">
+                        <p class="text-gray-500 text-center py-8">No notifications</p>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -494,6 +405,7 @@
                     const displayName = user.full_name || user.name || user.username || user.email;
                     localStorage.setItem('ictUserName', displayName);
                     localStorage.setItem('ictUserEmail', user.email);
+                    localStorage.setItem('ictUserId', user.id || user.email);
                     localStorage.setItem('ictUserRole', user.role || '');
                     localStorage.setItem('ictUserDept', user.department || 'ICT');
                     localStorage.setItem('userDept', user.department || 'ICT');
@@ -503,29 +415,6 @@
                     document.getElementById('ictUserDisplay').textContent = displayName;
                     document.getElementById('ictRoleDisplay').textContent = user.role || user.department || 'ICT';
 
-                    // Show HOD button only for HOD users
-                    const hodLeaveMgtNav = document.getElementById('hodLeaveMgtNav');
-                    const ictUserRole = localStorage.getItem('ictUserRole');
-                    if (hodLeaveMgtNav) {
-                        if (ictUserRole && ictUserRole.includes('HOD')) {
-                            hodLeaveMgtNav.classList.remove('hidden');
-                        } else {
-                            hodLeaveMgtNav.classList.add('hidden');
-                        }
-                    }
-
-                    // Fetch and store employee data for HOD leave management
-                    try {
-                        const usersResp = await fetch('/api/users');
-                        if (usersResp && usersResp.status === 200) {
-                            const usersData = await usersResp.json();
-                            const employeeList = (usersData.users || []).map(u => ({
-                                id: u.id,
-                                name: u.full_name || u.name,
-                                email: u.email,
-                                role: u.role,
-                                department: u.department,
-                                leaveBalances: u.leaveBalances || { annual: 21, sick: 10 }
                             }));
                             localStorage.setItem('employees', JSON.stringify(employeeList));
                         }
@@ -556,17 +445,14 @@
                 if (section === 'dashboard') loadIctDashboard();
             else if (section === 'finance') loadClaims();
                 else if (section === 'tickets') loadIctTickets();
+                else if (section === 'notifications') loadIctNotifications();
         }
 
         function loadIctDashboard() {
                 // Get user data
                 const userEmail = localStorage.getItem('ictUserEmail') || '';
             
-                // Get employees and find current user's leave balance
-                const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-                const currentUser = employees.find(e => e.email === userEmail);
-                const leaveBalance = currentUser?.leaveBalances || { Annual: 0, Sick: 0, Personal: 0 };
-                const totalLeave = leaveBalance.Annual + leaveBalance.Sick + leaveBalance.Personal;
+                // (leave balance computation removed)
             
                 // Get tickets
                 const ictTickets = JSON.parse(localStorage.getItem('ictTickets') || '[]');
@@ -590,7 +476,6 @@
                 // Update top stats
                 document.getElementById('dashboardOpenTicketsIct').textContent = openTickets;
                 document.getElementById('dashboardUptimeIct').textContent = '99.9%';
-                document.getElementById('dashboardLeaveIct').textContent = Math.max(totalLeave, 0);
                 document.getElementById('dashboardClaimsIct').textContent = pendingClaims;
             
                 // Update support status
@@ -620,9 +505,27 @@
             alert('New Ticket form would open here');
         }
 
+            let ictShowMine = false;
+            function toggleIctShowMine(){ ictShowMine = !ictShowMine; const btn=document.getElementById('ictShowMineBtn'); if(btn) btn.textContent = ictShowMine ? 'Showing: My Raised' : 'Show My Raised'; loadIctTickets(); }
+
             function loadIctTickets() {
                 const allTickets = JSON.parse(localStorage.getItem('tickets') || '[]');
-                const ictTickets = allTickets.filter(t => (t.department || '').toLowerCase() === 'ict');
+                const currentUserEmail = (localStorage.getItem('ictUserEmail') || '').toLowerCase();
+                const currentUserId = (localStorage.getItem('ictUserId') || '').toString().toLowerCase() || currentUserEmail;
+                let ictTickets = [];
+                if(ictShowMine && currentUserId){
+                    ictTickets = allTickets.filter(t => {
+                        const createdId = (t.created_by_id||t.createdById||t.created_by_email||t.createdByEmail||t.email||'').toString().toLowerCase();
+                        return createdId === currentUserId;
+                    });
+                } else {
+                    ictTickets = allTickets.filter(t => {
+                        const dept = (t.department || '').toLowerCase();
+                        const assigned = (t.assigned_to || t.assignedTo || '').toString().toLowerCase();
+                        const createdId = (t.created_by_id||t.createdById||t.created_by_email||t.createdByEmail||t.email||'').toString().toLowerCase();
+                        return dept === 'ict' || (currentUserId && (assigned === currentUserId || createdId === currentUserId));
+                    });
+                }
                 const tbody = document.getElementById('ictTicketsList');
             
                 if (!tbody) return;
@@ -645,6 +548,7 @@
                                 <button onclick="viewIctTicketDetails('${t.id}')" class="text-blue-600 hover:underline text-sm">View</button>
                                 <button onclick="ictTicketAction('${t.id}','resolve')" class="text-yellow-600 hover:underline text-sm">Resolve</button>
                                 <button onclick="ictTicketAction('${t.id}','close')" class="text-green-600 hover:underline text-sm">Close</button>
+                                <button onclick="ictReassignTicket('${t.id}')" class="text-indigo-600 hover:underline text-sm">Reassign</button>
                             </div>
                         </td>
                     </tr>
@@ -653,7 +557,8 @@
 
             function viewIctTicketDetails(ticketId) {
                 const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
-                const t = tickets.find(x => x.id === ticketId);
+                const id = parseInt(ticketId) || ticketId;
+                const t = tickets.find(x => x.id == id || String(x.id) === String(ticketId));
                 if (!t) { alert('Ticket not found'); return; }
 
                 let modal = document.getElementById('ictTicketModal');
@@ -756,8 +661,15 @@
 
             function ictTicketAction(ticketId, action) {
                 const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
-                const t = tickets.find(x => x.id === ticketId);
+                const id = parseInt(ticketId) || ticketId;
+                const t = tickets.find(x => x.id == id || String(x.id) === String(ticketId));
                 if (!t) { alert('Ticket not found'); return; }
+                // only users belonging to the department may act
+                const actorDept = (localStorage.getItem('ictUserDept') || '').toLowerCase();
+                if ((t.department||'').toLowerCase() !== actorDept) {
+                    alert('You can only operate on tickets for your department');
+                    return;
+                }
                 const actorId = localStorage.getItem('ictUserEmail') || localStorage.getItem('ictUserName') || 'ICT-User';
                 const actorName = localStorage.getItem('ictUserName') || actorId;
                 if (action === 'resolve') {
@@ -777,106 +689,58 @@
                 loadIctTickets();
             }
 
-        // HOD Leave Management Functions
-        function loadHodLeaveManagement() {
-            try {
-                const userDept = localStorage.getItem('ictUserDept') || 'ICT';
+            function ictReassignTicket(ticketId){
+                const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
                 const employees = JSON.parse(localStorage.getItem('employees') || '[]');
-                const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-                
-                // Get employees in this department
-                const deptEmployees = employees.filter(e => (e.department || '').toLowerCase() === userDept.toLowerCase());
-                
-                // Display employees with leave balances
-                const empList = document.getElementById('departmentEmployeesList');
-                if (empList) {
-                    if (deptEmployees.length === 0) {
-                        empList.innerHTML = '<p class="text-gray-500">No employees in this department</p>';
-                    } else {
-                        empList.innerHTML = deptEmployees.map(emp => `
-                            <div class="bg-gradient-to-br from-cyan-50 to-cyan-100 p-4 rounded-lg border border-cyan-200">
-                                <p class="font-semibold text-gray-900">${emp.name || emp.full_name || 'Unknown'}</p>
-                                <p class="text-xs text-gray-600 mb-3">${emp.email || ''}</p>
-                                <div class="space-y-2 text-sm">
-                                    <div class="flex justify-between"><span>Annual:</span><span class="font-bold text-cyan-600">${emp.leaveBalances?.annual || 0} days</span></div>
-                                    <div class="flex justify-between"><span>Sick:</span><span class="font-bold text-red-600">${emp.leaveBalances?.sick || 0} days</span></div>
-                                </div>
-                            </div>
-                        `).join('');
-                    }
-                }
-                
-                // Get pending leave requests for this department
-                const pendingRequests = leaveRequests.filter(lr => {
-                    const empInDept = deptEmployees.some(e => (e.email || '').toLowerCase() === (lr.email || '').toLowerCase());
-                    return empInDept && (lr.status === 'Pending' || !lr.hodApprovalStatus) && lr.hodApprovalStatus !== 'approved' && lr.hodApprovalStatus !== 'rejected';
-                });
-                
-                // Display pending requests
-                const pendingList = document.getElementById('hodPendingLeaveList');
-                if (pendingList) {
-                    if (pendingRequests.length === 0) {
-                        pendingList.innerHTML = '<tr><td class="p-4 text-center" colspan="6">No pending requests</td></tr>';
-                    } else {
-                        pendingList.innerHTML = pendingRequests.map(lr => {
-                            const startDate = new Date(lr.startDate);
-                            const endDate = new Date(lr.endDate);
-                            const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
-                            return `
-                                <tr class="border-b hover:bg-gray-50">
-                                    <td class="p-3">${lr.name || 'Unknown'}</td>
-                                    <td class="p-3"><span class="px-2 py-1 bg-cyan-100 text-cyan-800 rounded text-sm">${lr.type}</span></td>
-                                    <td class="p-3">${duration} days</td>
-                                    <td class="p-3">${startDate.toLocaleDateString()}</td>
-                                    <td class="p-3"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-sm">Pending Review</span></td>
-                                    <td class="p-3 space-x-2">
-                                        <button onclick="window.approveHodLeave('${lr.id}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button>
-                                        <button onclick="window.rejectHodLeave('${lr.id}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button>
-                                    </td>
-                                </tr>
-                            `;
-                        }).join('');
-                    }
-                }
-            } catch (e) {
-                console.error('[HOD LEAVE] Error:', e);
+                const id = parseInt(ticketId) || ticketId;
+                const t = tickets.find(x => x.id == id || String(x.id) === String(ticketId));
+                if(!t){ alert('Ticket not found'); return; }
+                const actorDept = (localStorage.getItem('ictUserDept')||'').toLowerCase();
+                if((t.department||'').toLowerCase() !== actorDept){ alert('You can only operate on tickets for your department'); return; }
+                const candidates = employees.filter(e => (e.department||'').toLowerCase() === actorDept && e.id);
+                if(candidates.length === 0){ alert('No available assignees in your department'); return; }
+                let list = 'Select assignee by number:\n';
+                candidates.forEach((c,i)=> list += `${i+1}. ${c.name} <${c.email}>\n`);
+                const sel = prompt(list);
+                if(!sel) return;
+                const idx = parseInt(sel)-1;
+                if(idx < 0 || idx >= candidates.length){ alert('Invalid selection'); return; }
+                const assignee = candidates[idx];
+                t.assignedTo = assignee.id; t.assignedToName = assignee.name; t.assignedDept = assignee.department || t.department; t.assignedAt = new Date().toISOString();
+                t.history = t.history || [];
+                t.history.push({ action: 'reassigned', by: localStorage.getItem('ictUserEmail')||localStorage.getItem('ictUserName')||'', byName: localStorage.getItem('ictUserName')||'', at: new Date().toISOString(), notes: 'Reassigned to '+assignee.name });
+                localStorage.setItem('tickets', JSON.stringify(tickets));
+                alert('Ticket reassigned to ' + assignee.name);
+                loadIctTickets();
             }
+
+
+        function loadIctNotifications() {
+            const userEmail = localStorage.getItem('ictUserEmail') || '';
+            const allNotifications = JSON.parse(localStorage.getItem('userNotifications') || '[]');
+            const userNotifications = allNotifications.filter(n => n.userEmail === userEmail);
+            const container = document.getElementById('notificationsList');
+            
+            if (!container) return;
+            
+            if (userNotifications.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">No notifications</p>';
+                return;
+            }
+            
+            container.innerHTML = userNotifications.map(n => `
+                <div class="bg-${n.read ? 'gray-50' : 'blue-50'} p-4 rounded border border-${n.read ? 'gray-200' : 'blue-200'} cursor-pointer hover:shadow-md transition">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <p class="font-semibold text-gray-800">${n.message.split('\n')[0]}</p>
+                            ${n.message.includes('\n') ? `<p class="text-sm text-gray-600 mt-1">${n.message.split('\n').slice(1).join('<br>')}</p>` : ''}
+                            <p class="text-xs text-gray-500 mt-2">${new Date(n.createdAt).toLocaleString()}</p>
+                        </div>
+                        ${!n.read ? '<span class="ml-2 px-2 py-1 bg-blue-500 text-white text-xs rounded">New</span>' : ''}
+                    </div>
+                </div>
+            `).join('');
         }
-        
-        window.approveHodLeave = function(leaveId) {
-            if (!confirm('Approve this leave request?')) return;
-            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-            const lr = leaveRequests.find(r => r.id === leaveId);
-            if (!lr) { alert('Leave request not found'); return; }
-            
-            lr.hodApprovalStatus = 'approved';
-            lr.hodApprovedAt = new Date().toISOString();
-            lr.hodApprovedBy = localStorage.getItem('ictUserEmail');
-            lr.status = 'HOD Approved - Pending Admin';
-            
-            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
-            alert('Leave request approved by HOD. Now pending admin final approval.');
-            loadHodLeaveManagement();
-        };
-        
-        window.rejectHodLeave = function(leaveId) {
-            const reason = prompt('Enter rejection reason:');
-            if (!reason) return;
-            
-            const leaveRequests = JSON.parse(localStorage.getItem('leaveRequests') || '[]');
-            const lr = leaveRequests.find(r => r.id === leaveId);
-            if (!lr) { alert('Leave request not found'); return; }
-            
-            lr.hodApprovalStatus = 'rejected';
-            lr.hodRejectedAt = new Date().toISOString();
-            lr.hodRejectedBy = localStorage.getItem('ictUserEmail');
-            lr.hodRejectionReason = reason;
-            lr.status = 'Rejected by HOD';
-            
-            localStorage.setItem('leaveRequests', JSON.stringify(leaveRequests));
-            alert('Leave request rejected by HOD.');
-            loadHodLeaveManagement();
-        };
 
         function ictLogout() {
             localStorage.removeItem('ictUserName');
@@ -1130,6 +994,50 @@
         document.addEventListener('submit', function(e){ if(e.target && e.target.id==='leaveFormEl'){ e.preventDefault(); const id = getNextId('leaveRequests'); const start = document.getElementById('leaveStartDate').value; const end = document.getElementById('leaveEndDate').value; const resume = document.getElementById('leaveResumeDate').value; const daysCalculated = calculateLeaveDays(); if(daysCalculated<=0){ alert('Invalid leave range or zero working days selected.'); return; } const req = { id, name: localStorage.getItem('ictUserName')||'', email: localStorage.getItem('ictUserEmail')||localStorage.getItem('userEmail'), type: document.getElementById('leaveType').value, days: daysCalculated, startDate: start, endDate: end, resumeDate: resume, reason: document.getElementById('leaveReason').value||'', status: 'Pending', approverDept: 'Admin', timestamp: new Date().toISOString() }; const reqs = JSON.parse(localStorage.getItem('leaveRequests')||'[]'); reqs.push(req); localStorage.setItem('leaveRequests', JSON.stringify(reqs)); hideNewLeaveForm(); e.target.reset(); loadLeaveRequests(); alert('Leave request submitted: '+id); } });
         function updateLeaveTypeBalanceDisplay(){ const type = (document.getElementById('leaveType').value||'').toLowerCase(); const email = (localStorage.getItem('ictUserEmail')||localStorage.getItem('userEmail')||'').toLowerCase(); const employees = JSON.parse(localStorage.getItem('employees')||'[]'); const u = employees.find(e=> (e.email||'').toLowerCase()===email); let val = 0; if(u && u.leaveBalances){ if(type==='annual') val = u.leaveBalances.annual||0; else if(type==='sick') val = u.leaveBalances.sick||0; else if(type==='personal') val = u.leaveBalances.personal||0; } let helper = document.getElementById('leaveTypeHelper'); if(!helper){ helper = document.createElement('p'); helper.id = 'leaveTypeHelper'; helper.className = 'text-xs text-gray-500 mt-1'; document.getElementById('leaveType').parentNode.appendChild(helper); } helper.textContent = 'Available balance: ' + val + ' days'; }
         try{ document.getElementById('leaveType').addEventListener('change', updateLeaveTypeBalanceDisplay); } catch(e){}
+
+        // Handle ICT ticket form submission
+        document.getElementById('ictTicketFormEl').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nextIds = JSON.parse(localStorage.getItem('nextIds') || '{"ticketCounter": 10000}');
+            const id = ++nextIds.ticketCounter;
+            localStorage.setItem('nextIds', JSON.stringify(nextIds));
+            
+            const subject = document.getElementById('ictTicketSubject').value.trim();
+            const type = document.getElementById('ictTicketType').value;
+            const department = document.getElementById('ictTicketDepartment').value;
+            const submittingFor = document.getElementById('ictTicketSubmittingFor').value;
+            const description = document.getElementById('ictTicketDescription').value.trim();
+            const priority = document.getElementById('ictTicketPriority').value;
+            const createdDate = document.getElementById('ictTicketCreatedDate').value;
+            
+            if (!subject || !description) { alert('Subject and description are required'); return; }
+            
+            const ticket = {
+                id: id,
+                subject: subject,
+                type: type,
+                department: department,
+                submittingFor: submittingFor,
+                description: description,
+                priority: priority,
+                status: 'Open',
+                createdDate: createdDate,
+                email: localStorage.getItem('ictUserEmail') || 'unknown@onit.local',
+                name: localStorage.getItem('ictUserName') || 'ICT User',
+                timestamp: new Date().toISOString(),
+                history: []
+            };
+            
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            tickets.push(ticket);
+            localStorage.setItem('tickets', JSON.stringify(tickets));
+            
+            // Reset form
+            this.reset();
+            document.getElementById('newIctTicketForm').classList.add('hidden');
+            loadIctTickets();
+            alert('Ticket submitted: ' + id);
+        });
 
         // Auto-create demo ICT users on first load if needed
         window.addEventListener('load', function() {

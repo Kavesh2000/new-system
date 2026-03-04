@@ -498,7 +498,7 @@
             if (!next[key]) next[key] = 1;
             const id = next[key]++;
             localStorage.setItem('nextIds', JSON.stringify(next));
-            return String(id);
+            return id;
         }
 
         function updateStats() {

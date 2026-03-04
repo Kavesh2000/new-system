@@ -261,11 +261,10 @@
         
         // Function to generate ticket ID - AUTOMATIC
         function generateTicketId() {
-            const counter = String(parseInt(localStorage.getItem('ticketCounter') || '10000') + 1).padStart(6, '0');
-            localStorage.setItem('ticketCounter', counter);
-            const ticketId = 'TICK-' + counter;
-            console.log('🎫 Generated Ticket ID:', ticketId);
-            return ticketId;
+            const counter = parseInt(localStorage.getItem('ticketCounter') || '10000') + 1;
+            localStorage.setItem('ticketCounter', String(counter));
+            console.log('🎫 Generated Ticket ID:', counter);
+            return counter;
         }
 
         // Function to get current timestamp - AUTOMATIC
@@ -328,6 +327,9 @@
                 'Process Review': 'Internal Audit',
                 'Compliance Issue': 'Internal Audit',
                 'Report Request': 'Internal Audit',
+                'Contract Review': 'Legal',
+                'Legal Advice': 'Legal',
+                'Compliance Matter': 'Legal',
                 'Strategic Issue': 'Management',
                 'Performance Review': 'Management',
                 'Executive Request': 'Management',
@@ -481,7 +483,8 @@
                 'Risk & Compliance': ['Compliance Check', 'Risk Assessment', 'Audit Request', 'Policy Question', 'Other'],
                 'Internal Audit': ['Audit Finding', 'Process Review', 'Compliance Issue', 'Report Request', 'Other'],
                 'Management': ['Strategic Issue', 'Performance Review', 'Budget Question', 'Executive Request', 'Other'],
-                'Data Analysis': ['Report Generation', 'Data Query', 'Analytics Request', 'Dashboard Issue', 'Other']
+                'Data Analysis': ['Report Generation', 'Data Query', 'Analytics Request', 'Dashboard Issue', 'Other'],
+                'Legal': ['Contract Review', 'Legal Advice', 'Compliance Matter', 'Other']
             };
 
             const types = issueTypes[dept] || issueTypes['Customer Service'];

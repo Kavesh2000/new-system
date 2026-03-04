@@ -165,43 +165,80 @@
             window.location.href = 'index.html';
         }
 
-        // Set user info
-        const dept = localStorage.getItem('userDept');
-        document.getElementById('userName').textContent = 'User (' + dept + ')';
-        document.getElementById('userRole').textContent = dept + ' Department';
+        // Set user info - display actual user name and department
+        const userName = localStorage.getItem('userName') || 'User';
+        const userDept = localStorage.getItem('userDept') || 'Unknown';
+        document.getElementById('userName').textContent = 'Logged in as: ' + userName;
+        document.getElementById('userRole').textContent = userDept + ' Department';
 
         // Logout
-        document.getElementById('logout').addEventListener('click', function() {
-            localStorage.removeItem('userDept');
-            window.location.href = 'index.html';
-        });
+        const logoutBtn = document.getElementById('logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('userDept');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('isAdmin');
+                window.location.href = 'index.html';
+            });
+        }
 
-        // Initialize
+        // Initialize tickets display
+        console.log('[TICKETS] Page loaded for', userDept);
         displayTickets();
 
-        // Search and filters
-        document.getElementById('searchInput').addEventListener('input', filterTickets);
-        document.getElementById('statusFilter').addEventListener('change', filterTickets);
-        document.getElementById('priorityFilter').addEventListener('change', filterTickets);
-        document.getElementById('categoryFilter').addEventListener('change', filterTickets);
-        document.getElementById('clearFilters').addEventListener('click', function() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('statusFilter').value = '';
-            document.getElementById('priorityFilter').value = '';
-            document.getElementById('categoryFilter').value = '';
-            filterTickets();
-        });
+        // Attach event listeners with null checks
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                console.log('[SEARCH] User typed:', this.value);
+                filterTickets();
+            });
+        }
+
+        const statusFilter = document.getElementById('statusFilter');
+        if (statusFilter) {
+            statusFilter.addEventListener('change', function() {
+                console.log('[FILTER] Status changed:', this.value);
+                filterTickets();
+            });
+        }
+
+        const priorityFilter = document.getElementById('priorityFilter');
+        if (priorityFilter) {
+            priorityFilter.addEventListener('change', function() {
+                console.log('[FILTER] Priority changed:', this.value);
+                filterTickets();
+            });
+        }
+
+        const categoryFilter = document.getElementById('categoryFilter');
+        if (categoryFilter) {
+            categoryFilter.addEventListener('change', function() {
+                console.log('[FILTER] Category changed:', this.value);
+                filterTickets();
+            });
+        }
+
+        const clearFilters = document.getElementById('clearFilters');
+        if (clearFilters) {
+            clearFilters.addEventListener('click', function() {
+                console.log('[FILTER] Clearing all filters');
+                document.getElementById('searchInput').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('priorityFilter').value = '';
+                document.getElementById('categoryFilter').value = '';
+                filterTickets();
+            });
+        }
 
         // Modal
-        document.getElementById('closeModal').addEventListener('click', function() {
-            document.getElementById('quickActionsModal').classList.add('hidden');
-        });
-
-        // Apply filter from dashboard
-        const filter = localStorage.getItem('ticketFilter');
-        if (filter) {
-            localStorage.removeItem('ticketFilter');
-            // Handle filter
+        const closeModal = document.getElementById('closeModal');
+        if (closeModal) {
+            closeModal.addEventListener('click', function() {
+                document.getElementById('quickActionsModal').classList.add('hidden');
+            });
         }
     </script>
 </body>

@@ -8,9 +8,22 @@
     <link rel="icon" href="assets/onit-logo.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .sidebar-link { transition: all 0.3s ease; }
-        .sidebar-link:hover { background-color: rgba(255,255,255,0.06); transform: translateX(4px); }
-        .sidebar-link.active { background-color: rgba(255,255,255,0.08); border-left: 4px solid rgba(255,255,255,0.12); }
+        .sidebar-link { 
+            transition: all 0.3s ease; 
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 1rem;
+        }
+        .sidebar-link:hover { 
+            background-color: rgba(255,255,255,0.06); 
+            transform: translateX(4px); 
+        }
+        .sidebar-link.active { 
+            background-color: rgba(255,255,255,0.08); 
+            border-left: 4px solid rgba(255,255,255,0.12); 
+        }
         .content-section { display: none; }
         .content-section.active { display: block; }
         :root{
@@ -46,7 +59,7 @@
                 <button data-section="notifications" class="sidebar-link w-full text-left px-4 py-3 rounded">🔔 Notifications <span id="notificationBadge" class="ml-2 px-2 py-0.5 bg-red-500 text-white text-xs rounded-full hidden">0</span></button>
             </nav>
             <div class="mt-8 pt-8 border-t border-teal-600">
-                <button id="logoutBtnSidebar" class="w-full bg-red-600 hover:bg-red-700 px-4 py-2 rounded">🚪 Logout</button>
+                <button id="logoutBtnSidebar" class="w-full bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-white font-semibold cursor-pointer transition-colors">🚪 Logout</button>
             </div>
         </aside>
 
@@ -184,10 +197,12 @@
                             <div>
                                 <label class="text-sm font-medium">Department</label>
                                 <select id="ticketDepartment" class="w-full p-2 border rounded mt-1">
-                                    <option value="Branch">Branch</option>
-                                    <option value="ICT">ICT</option>
-                                    <option value="Finance">Finance</option>
-                                    <option value="Admin">Admin</option>
+                                    <option value="branch">Branch</option>
+                                    <option value="ict">ICT</option>
+                                    <option value="finance">Finance</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="customer service">Customer Service</option>
+                                    <option value="legal">Legal</option>
                                 </select>
                             </div>
                         </div>
@@ -214,10 +229,6 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="text-sm font-medium">Due Date (optional)</label>
-                                <input id="ticketDueDate" type="date" class="w-full p-2 border rounded mt-1" />
-                            </div>
-                            <div>
                                 <label class="text-sm font-medium">Attachment (optional)</label>
                                 <input id="ticketAttachment" type="file" class="w-full mt-1" />
                             </div>
@@ -234,9 +245,15 @@
                 </div>
 
                 <div class="bg-white rounded shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="text-sm font-semibold">Tickets</div>
+                        <div>
+                            <button id="csShowMineBtn" onclick="toggleCsShowMine()" class="px-3 py-1 bg-gray-100 rounded text-sm">Show My Raised</button>
+                        </div>
+                    </div>
                     <table class="w-full">
                         <thead class="bg-gradient-to-r from-purple-600 to-purple-800 text-white"><tr><th class="p-3 text-left font-bold">🎫 ID</th><th class="p-3 text-left font-bold">📋 Subject</th><th class="p-3 text-left font-bold">🏷️ Type</th><th class="p-3 text-left font-bold">⚡ Priority</th><th class="p-3 text-left font-bold">📅 Created</th><th class="p-3 text-left font-bold">👤 Creator</th><th class="p-3 text-left font-bold">👨‍💼 Assigned</th><th class="p-3 text-left font-bold">✓ Status</th><th class="p-3 text-left font-bold">⚙️ Actions</th></tr></thead>
-                        <tbody id="ticketsList"><tr><td class="p-4 text-center" colspan="7">No tickets</td></tr></tbody>
+                        <tbody id="ticketsList"><tr><td class="p-4 text-center" colspan="9">No tickets</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -315,29 +332,78 @@
 
     <script src="approval-workflow.js"></script>
     <script>
-        // Attach navigation listeners to sidebar buttons to avoid inline onclick errors
-        window.addEventListener('load', function attachSidebarListeners(){
-            document.querySelectorAll('button[data-section]').forEach(btn => {
-                btn.addEventListener('click', function(){
-                    const section = btn.getAttribute('data-section');
-                    try { window.switchSection(section); } catch(e) { console.error('switchSection error', e); }
+        console.log('[INIT] system-clean.html script starting...');
+        
+        // Attach navigation listeners to sidebar buttons
+        function attachSidebarListeners(){
+            console.log('[SIDEBAR] Attaching event listeners...');
+            
+            const sidebarButtons = document.querySelectorAll('button[data-section]');
+            console.log('[SIDEBAR] Found', sidebarButtons.length, 'sidebar buttons');
+            
+            sidebarButtons.forEach(btn => {
+                const section = btn.getAttribute('data-section');
+                btn.addEventListener('click', function(e){
+                    e.preventDefault();
+                    console.log('[SIDEBAR] Clicked:', section);
+                    try { 
+                        window.switchSection(section); 
+                    } catch (e) { 
+                        console.error('[SIDEBAR] switchSection error:', e); 
+                    }
                 });
+                console.log('[SIDEBAR] Attached listener to:', section);
             });
+            
             const logoutBtn = document.getElementById('logoutBtnSidebar');
-            if (logoutBtn) logoutBtn.addEventListener('click', function(){ try { window.logout(); } catch(e){ console.error('logout error', e); } });
-        });
-
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(){ 
+                    try { 
+                        console.log('[LOGOUT] Logging out...');
+                        window.logout();
+                    } catch (e) { 
+                        console.error('[LOGOUT] error:', e); 
+                    } 
+                });
+                console.log('[LOGOUT] Attached listener to logout button');
+            } else {
+                console.warn('[LOGOUT] Logout button not found');
+            }
+        }
+        
         // Numeric auto-increment ID helper
         function getNextId(key){
             const next = JSON.parse(localStorage.getItem('nextIds') || '{}');
             if (!next[key]) next[key] = 1;
             const id = next[key]++;
             localStorage.setItem('nextIds', JSON.stringify(next));
-            return String(id);
+            return id;
         }
+        
         window.switchSection = function(id){ 
-            document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active')); 
-            document.getElementById(id).classList.add('active');
+            console.log('[SWITCH] Switching to section:', id);
+            
+            // Remove active class from all sections
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active')); 
+            
+            // Remove active class from all sidebar buttons
+            document.querySelectorAll('button[data-section]').forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to selected section
+            const section = document.getElementById(id);
+            if (section) {
+                section.classList.add('active');
+                console.log('[SWITCH] Activated section:', id);
+            } else {
+                console.error('[SWITCH] Section not found:', id);
+            }
+            
+            // Add active class to clicked button
+            const btn = document.querySelector(`button[data-section="${id}"]`);
+            if (btn) {
+                btn.classList.add('active');
+                console.log('[SWITCH] Marked button active:', id);
+            }
             if (id === 'notifications') {
                 loadNotifications();
             }
@@ -600,19 +666,29 @@
             `).join('');
         }
 
+        let csShowMine = false;
+        function toggleCsShowMine(){ csShowMine = !csShowMine; const btn = document.getElementById('csShowMineBtn'); if(btn) btn.textContent = csShowMine ? 'Showing: My Raised' : 'Show My Raised'; loadTickets(); }
+
         function loadTickets(){
             const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
             const employees = JSON.parse(localStorage.getItem('employees')||'[]');
             const isAdmin = localStorage.getItem('isAdmin')==='true';
-            const userEmail = localStorage.getItem('userEmail');
+            const userEmail = (localStorage.getItem('userEmail')||'').toLowerCase();
             const userId = localStorage.getItem('userId');
             const userDept = (employees.find(e=>e.id===userId) || {}).department || '';
-            const filtered = isAdmin ? tickets : tickets.filter(t=> t.email === userEmail || t.assignedTo === userId || (t.department && t.department.toLowerCase() === (userDept||'').toLowerCase()));
+            let filtered = [];
+            if(isAdmin){ filtered = tickets; }
+            else if(csShowMine && userEmail){
+                filtered = tickets.filter(t => ((t.createdByEmail||t.email||'').toString().toLowerCase()) === userEmail);
+            } else {
+                filtered = tickets.filter(t=> ((t.email||'') === userEmail) || (t.assignedTo === userId) || (t.department && t.department.toLowerCase() === (userDept||'').toLowerCase()));
+            }
             const tbody = document.getElementById('ticketsList');
-            if (!filtered || filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center">No tickets</td></tr>'; return; }
+            if (!filtered || filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center">No tickets</td></tr>'; return; }
             tbody.innerHTML = filtered.map(t => {
                 const assignee = employees.find(e => e.id === t.assignedTo);
                 const assigneeName = assignee ? assignee.name : (t.assignedToName || 'Unassigned');
+                const creatorName = t.createdByName || t.name || (t.email ? t.email.split('@')[0] : 'Unknown');
                 const currentUserId = localStorage.getItem('userId');
                 const currentEmail = localStorage.getItem('userEmail');
                 const isAdmin = localStorage.getItem('isAdmin')==='true';
@@ -627,7 +703,7 @@
                     actions.push(`<button onclick="closeTicket('${t.id}')" class="text-sm text-green-600 hover:underline mr-2">Close</button>`);
                     actions.push(`<button onclick="commentTicket('${t.id}')" class="text-sm text-gray-600 hover:underline">Comment</button>`);
                 }
-                if (isAdmin) actions.push(`<button onclick="reassignTicket && reassignTicket('${t.id}')" class="text-sm text-indigo-600 hover:underline ml-2">Reassign</button>`);
+                if (canAct) actions.push(`<button onclick="openTicketModal('reassign','${t.id}')" class="text-sm text-indigo-600 hover:underline ml-2">Reassign</button>`);
                 return `
                     <tr class="hover:bg-gray-50">
                         <td class="p-2">${t.id}</td>
@@ -635,58 +711,18 @@
                         <td class="p-2">${t.type || ''}</td>
                         <td class="p-2">${t.priority || ''}</td>
                         <td class="p-2">${t.createdDate || (t.timestamp ? t.timestamp.split('T')[0] : '')}</td>
-                        <td class="p-2">${t.name || ''}</td>
+                        <td class="p-2">${creatorName}</td>
                         <td class="p-2">${assigneeName}</td>
                         <td class="p-2">${t.status || ''}</td>
-                        <td class="p-2">${actions.join(' ')} <button onclick="openTicketModal('view','${t.id}')" class="text-sm text-blue-600 hover:underline ml-2">View</button></td>
+                        <td class="p-2">${actions.join(' ')} <button onclick="viewTicketDetails('${t.id}')" class="text-sm text-blue-600 hover:underline ml-2">View</button></td>
                     </tr>
                 `;
             }).join('');
         }
 
-        function resolveTicket(ticketId){
-            const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
-            const employees = JSON.parse(localStorage.getItem('employees')||'[]');
-            const t = tickets.find(x=>x.id===ticketId);
-            if(!t){ alert('Ticket not found'); return; }
-            const actorId = localStorage.getItem('userId');
-            const actor = employees.find(e=>e.id===actorId);
-            const isAdmin = localStorage.getItem('isAdmin')==='true';
-            const isAssignee = actorId === t.assignedTo;
-            const isDeptMember = actor && actor.department && (actor.department||'').toLowerCase() === (t.department||'').toLowerCase();
-            if(!(isAdmin || isAssignee || isDeptMember)) { alert('You are not authorized to resolve this ticket.'); return; }
-            const notes = prompt('Resolution notes (optional):');
-            t.status = 'Resolved';
-            t.resolvedAt = new Date().toISOString();
-            t.resolvedBy = actorId;
-            t.resolvedByName = actor ? actor.name : '';
-            t.resolutionNotes = (t.resolutionNotes||'') + (notes ? '\n' + notes : '');
-            t.history = t.history || [];
-            t.history.push({ action: 'resolved', by: actorId, byName: t.resolvedByName, at: t.resolvedAt, notes: notes || '' });
-            localStorage.setItem('tickets', JSON.stringify(tickets));
-            pushSentEmail(t.email, 'Your ticket '+t.id+' was resolved', 'Resolution: ' + (notes||''));
-            if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email || '', 'Ticket '+t.id+' resolved', 'Ticket resolved by '+(actor?actor.name:''));
-            loadTickets(); updateStats(); alert('Ticket resolved.');
-        }
 
-        function commentTicket(ticketId){
-            const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
-            const employees = JSON.parse(localStorage.getItem('employees')||'[]');
-            const t = tickets.find(x=>x.id===ticketId);
-            if(!t){ alert('Ticket not found'); return; }
-            const actorId = localStorage.getItem('userId');
-            const actor = employees.find(e=>e.id===actorId);
-            const note = prompt('Add comment:');
-            if(!note) return;
-            t.history = t.history || [];
-            t.history.push({ action: 'comment', by: actorId, byName: actor ? actor.name : '', at: new Date().toISOString(), notes: note });
-            localStorage.setItem('tickets', JSON.stringify(tickets));
-            // notify ticket participants
-            pushSentEmail(t.email, 'New comment on ticket '+t.id, note);
-            if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email || '', 'New comment on ticket '+t.id, note);
-            alert('Comment saved.');
-            loadTickets();
-        }
+
+
 
         // Modal UI for ticket actions (notes / comments)
         let ticketModalState = { action: null, ticketId: null };
@@ -704,7 +740,8 @@
                 // populate select with employees, but exclude the ticket creator
                 const employees = JSON.parse(localStorage.getItem('employees')||'[]');
                 const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
-                const t = tickets.find(x=>x.id===ticketId) || {};
+                const id = parseInt(ticketId) || ticketId;
+                const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId)) || {};
                 const creatorEmail = (t.email || t.createdByEmail || '').toLowerCase();
                 employees.forEach(e=>{
                     if ((e.email||'').toLowerCase() === creatorEmail) return; // skip creator
@@ -717,54 +754,181 @@
                 title.textContent = 'Resolve Ticket'; notes.placeholder = 'Resolution notes (optional)';
             } else if (action === 'close') {
                 title.textContent = 'Close Ticket'; notes.placeholder = 'Closure notes (optional)';
+            } else if (action === 'view') {
+                // Handle view action by showing detailed ticket modal
+                viewTicketDetails(ticketId);
+                return;
             }
             document.getElementById('ticketModal').classList.remove('hidden');
+        }
+
+        function viewTicketDetails(ticketId) {
+            const tickets = JSON.parse(localStorage.getItem('tickets') || '[]');
+            const employees = JSON.parse(localStorage.getItem('employees') || '[]');
+            const id = parseInt(ticketId) || ticketId;
+            const t = tickets.find(x => x.id == id || String(x.id) === String(ticketId));
+            if (!t) { alert('Ticket not found'); return; }
+
+            let modal = document.getElementById('ticketDetailsModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'ticketDetailsModal';
+                modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+                        <div class="sticky top-0 bg-gradient-to-r from-purple-600 to-purple-800 text-white p-6 flex justify-between items-center">
+                            <h2 class="text-2xl font-bold">Ticket Details</h2>
+                            <button onclick="document.getElementById('ticketDetailsModal').style.display='none'" class="text-2xl hover:text-gray-300">×</button>
+                        </div>
+                        <div id="ticketDetailsContent" class="p-6"></div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+
+            const creator = employees.find(e => e.email === t.email);
+            const assignee = employees.find(e => e.id === t.assignedTo);
+            
+            document.getElementById('ticketDetailsContent').innerHTML = `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-purple-50 p-4 rounded border border-purple-200">
+                            <p class="text-gray-500 text-sm">Ticket ID</p>
+                            <p class="text-xl font-bold text-purple-600">${t.id}</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded border border-blue-200">
+                            <p class="text-gray-500 text-sm">Status</p>
+                            <p class="inline-block px-3 py-1 rounded-full text-sm font-semibold ${t.status === 'Open' ? 'bg-yellow-100 text-yellow-800' : t.status === 'Resolved' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}">${t.status}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded border border-green-200">
+                            <p class="text-gray-500 text-sm">Priority</p>
+                            <p class="inline-block px-3 py-1 rounded text-sm font-semibold ${t.priority === 'High' ? 'bg-red-100 text-red-800' : t.priority === 'Critical' ? 'bg-red-200 text-red-900' : 'bg-gray-100 text-gray-800'}">${t.priority || 'Low'}</p>
+                        </div>
+                        <div class="bg-orange-50 p-4 rounded border border-orange-200">
+                            <p class="text-gray-500 text-sm">Created</p>
+                            <p class="text-sm font-semibold text-gray-800">${t.createdDate || (t.timestamp ? new Date(t.timestamp).toLocaleDateString() : '')}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm mb-2 font-semibold">Subject</p>
+                        <p class="text-lg font-bold text-gray-800">${t.subject}</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded border border-blue-200">
+                            <p class="text-gray-500 text-sm font-semibold">Created By</p>
+                            <p class="font-semibold text-gray-800">${t.createdByName || creator?.name || t.name || 'Unknown'}</p>
+                            <p class="text-sm text-gray-600">${t.email || ''}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded border border-green-200">
+                            <p class="text-gray-500 text-sm font-semibold">Assigned To</p>
+                            <p class="font-semibold text-gray-800">${t.assignedToName || assignee?.name || 'Unassigned'}</p>
+                            <p class="text-sm text-gray-600">${assignee?.email || ''}</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm mb-2 font-semibold">Type</p>
+                        <p class="text-gray-800">${t.type || 'Request'}</p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500 text-sm mb-2 font-semibold">Description</p>
+                        <div class="bg-gray-50 p-4 rounded border border-gray-200 max-h-48 overflow-y-auto">
+                            <p class="text-gray-800 whitespace-pre-wrap">${t.description || 'No description provided'}</p>
+                        </div>
+                    </div>
+
+                    ${t.resolutionNotes ? `
+                        <div>
+                            <p class="text-gray-500 text-sm mb-2 font-semibold">Resolution Notes</p>
+                            <div class="bg-yellow-50 p-4 rounded border border-yellow-200">
+                                <p class="text-gray-800 whitespace-pre-wrap">${t.resolutionNotes}</p>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${(t.history || []).length > 0 ? `
+                        <div>
+                            <p class="text-gray-500 text-sm mb-3 font-semibold">Activity History</p>
+                            <div class="space-y-2 max-h-64 overflow-y-auto">
+                                ${(t.history || []).map(h => `
+                                    <div class="bg-gray-50 p-3 rounded border-l-4 border-purple-500">
+                                        <div class="flex justify-between items-start">
+                                            <p class="font-semibold text-gray-800">${h.action}</p>
+                                            <p class="text-xs text-gray-500">${h.at ? new Date(h.at).toLocaleString() : ''}</p>
+                                        </div>
+                                        <p class="text-sm text-gray-600">By: ${h.byName || ''}</p>
+                                        ${h.notes ? `<p class="text-sm text-gray-700 mt-1"><strong>Notes:</strong> ${h.notes}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            modal.style.display = 'flex';
         }
 
         function closeTicket(ticketId){ openTicketModal('close', ticketId); }
         function resolveTicket(ticketId){ openTicketModal('resolve', ticketId); }
         function commentTicket(ticketId){ openTicketModal('comment', ticketId); }
 
-        document.getElementById('ticketModalCancel') && document.getElementById('ticketModalCancel').addEventListener('click', ()=>{ document.getElementById('ticketModal').classList.add('hidden'); });
-        document.getElementById('ticketModalSave') && document.getElementById('ticketModalSave').addEventListener('click', ()=>{
-            const action = ticketModalState.action; const ticketId = ticketModalState.ticketId;
-            const notes = document.getElementById('ticketModalNotes').value;
-            const select = document.getElementById('ticketModalSelect');
-            const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
-            const employees = JSON.parse(localStorage.getItem('employees')||'[]');
-            const t = tickets.find(x=>x.id===ticketId);
-            if(!t){ alert('Ticket not found'); document.getElementById('ticketModal').classList.add('hidden'); return; }
-            const actorId = localStorage.getItem('userId');
-            const actor = employees.find(e=>e.id===actorId) || { name: localStorage.getItem('userName') };
-            if(action === 'comment'){
-                t.history = t.history || [];
-                t.history.push({ action: 'comment', by: actorId, byName: actor.name, at: new Date().toISOString(), notes: notes });
-                pushSentEmail(t.email, 'New comment on ticket '+t.id, notes);
-                if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email||'', 'New comment on ticket '+t.id, notes);
-            } else if(action === 'resolve'){
-                t.status = 'Resolved'; t.resolvedAt = new Date().toISOString(); t.resolvedBy = actorId; t.resolvedByName = actor.name; t.resolutionNotes = (t.resolutionNotes||'') + (notes ? '\n'+notes : '');
-                t.history = t.history || [];
-                t.history.push({ action: 'resolved', by: actorId, byName: actor.name, at: t.resolvedAt, notes: notes||'' });
-                pushSentEmail(t.email, 'Your ticket '+t.id+' was resolved', notes||'');
-                if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email||'', 'Ticket '+t.id+' resolved', notes||'');
-            } else if(action === 'close'){
-                t.status = 'Closed'; t.closedAt = new Date().toISOString(); t.closedBy = actorId; t.closedByName = actor.name; t.resolutionNotes = (t.resolutionNotes||'') + (notes ? '\n'+notes : '');
-                t.history = t.history || [];
-                t.history.push({ action: 'closed', by: actorId, byName: actor.name, at: t.closedAt, notes: notes||'' });
-                pushSentEmail(t.email, 'Your ticket '+t.id+' was closed', notes||'');
-                if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email||'', 'Ticket '+t.id+' closed', notes||'');
-            } else if(action === 'reassign'){
-                const assigneeId = select.value; const assignee = employees.find(e=>e.id===assigneeId);
-                if(!assignee){ alert('Assignee not selected'); return; }
-                t.assignedTo = assignee.id; t.assignedToName = assignee.name; t.assignedDept = assignee.department || t.department; t.assignedAt = new Date().toISOString();
-                t.history = t.history || []; t.history.push({ action: 'reassigned', by: actorId, byName: actor.name, at: new Date().toISOString(), notes: 'Reassigned to '+assignee.name });
-                pushSentEmail(assignee.email, 'Ticket assigned: '+t.id, 'You were assigned ticket '+t.id);
-            }
-            localStorage.setItem('tickets', JSON.stringify(tickets));
-            document.getElementById('ticketModal').classList.add('hidden');
-            loadTickets(); updateStats();
-            alert((action.charAt(0).toUpperCase()+action.slice(1)) + ' action completed.');
-        });
+        // ticket modal buttons need to be wired after the DOM is ready, otherwise the elements
+        // won't exist yet and the handlers will never be attached. wrapping in a helper ensures
+        // the Cancel/Save logic works for all actions (resolve/close/comment/reassign).
+        function attachTicketModalListeners(){
+            const cancelBtn = document.getElementById('ticketModalCancel');
+            const saveBtn = document.getElementById('ticketModalSave');
+            if(cancelBtn) cancelBtn.addEventListener('click', ()=>{ document.getElementById('ticketModal').classList.add('hidden'); });
+            if(saveBtn) saveBtn.addEventListener('click', ()=>{
+                const action = ticketModalState.action; const ticketId = ticketModalState.ticketId;
+                const notes = document.getElementById('ticketModalNotes').value;
+                const select = document.getElementById('ticketModalSelect');
+                const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
+                const employees = JSON.parse(localStorage.getItem('employees')||'[]');
+                const id = parseInt(ticketId) || ticketId;
+                const t = tickets.find(x=>x.id == id || String(x.id) === String(ticketId));
+                if(!t){ alert('Ticket not found'); document.getElementById('ticketModal').classList.add('hidden'); return; }
+                const actorId = localStorage.getItem('userId');
+                const actor = employees.find(e=>e.id===actorId) || { name: localStorage.getItem('userName') };
+                if(action === 'comment'){
+                    t.history = t.history || [];
+                    t.history.push({ action: 'comment', by: actorId, byName: actor.name, at: new Date().toISOString(), notes: notes });
+                    pushSentEmail(t.email, 'New comment on ticket '+t.id, notes);
+                    if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email||'', 'New comment on ticket '+t.id, notes);
+                } else if(action === 'resolve'){
+                    t.status = 'Resolved'; t.resolvedAt = new Date().toISOString(); t.resolvedBy = actorId; t.resolvedByName = actor.name; t.resolutionNotes = (t.resolutionNotes||'') + (notes ? '\n'+notes : '');
+                    t.history = t.history || [];
+                    t.history.push({ action: 'resolved', by: actorId, byName: actor.name, at: t.resolvedAt, notes: notes||'' });
+                    pushSentEmail(t.email, 'Your ticket '+t.id+' was resolved', notes||'');
+                    if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email||'', 'Ticket '+t.id+' resolved', notes||'');
+                } else if(action === 'close'){
+                    t.status = 'Closed'; t.closedAt = new Date().toISOString(); t.closedBy = actorId; t.closedByName = actor.name; t.resolutionNotes = (t.resolutionNotes||'') + (notes ? '\n'+notes : '');
+                    t.history = t.history || [];
+                    t.history.push({ action: 'closed', by: actorId, byName: actor.name, at: t.closedAt, notes: notes||'' });
+                    pushSentEmail(t.email, 'Your ticket '+t.id+' was closed', notes||'');
+                    if(t.assignedTo) pushSentEmail((employees.find(e=>e.id===t.assignedTo)||{}).email||'', 'Ticket '+t.id+' closed', notes||'');
+                } else if(action === 'reassign'){
+                    const assigneeId = select.value; const assignee = employees.find(e=>e.id===assigneeId);
+                    if(!assignee){ alert('Assignee not selected'); return; }
+                    t.assignedTo = assignee.id; t.assignedToName = assignee.name; t.assignedDept = assignee.department || t.department; t.assignedAt = new Date().toISOString();
+                    t.history = t.history || []; t.history.push({ action: 'reassigned', by: actorId, byName: actor.name, at: new Date().toISOString(), notes: 'Reassigned to '+assignee.name });
+                    pushSentEmail(assignee.email, 'Ticket assigned: '+t.id, 'You were assigned ticket '+t.id);
+                }
+                localStorage.setItem('tickets', JSON.stringify(tickets));
+                document.getElementById('ticketModal').classList.add('hidden');
+                loadTickets(); updateStats();
+                alert((action.charAt(0).toUpperCase()+action.slice(1)) + ' action completed.');
+            });
+        }
+        if(document.readyState === 'loading'){
+            document.addEventListener('DOMContentLoaded', attachTicketModalListeners);
+        } else {
+            attachTicketModalListeners();
+        }
 
         document.getElementById('ticketFormEl').addEventListener('submit', function(e){
             e.preventDefault();
@@ -794,13 +958,13 @@
                 subject: document.getElementById('ticketSubject').value,
                 description: document.getElementById('ticketDescription').value,
                 priority: document.getElementById('ticketPriority').value || 'Low',
-                dueDate: document.getElementById('ticketDueDate').value || null,
                 attachment: attachmentName,
                 status: 'Open',
                 email: localStorage.getItem('userEmail'),
                 timestamp: new Date().toISOString(),
                 createdAt: new Date().toISOString(),
                 createdDate: (document.getElementById('ticketCreatedDate') && document.getElementById('ticketCreatedDate').value) ? document.getElementById('ticketCreatedDate').value : formatDateISO(new Date()),
+                createdById: localStorage.getItem('userId') || '',
                 createdByName: localStorage.getItem('userName') || '',
                 createdByEmail: localStorage.getItem('userEmail') || '',
                 department: dept || '',
@@ -823,32 +987,7 @@
             alert('Ticket submitted: ' + id + (ticket.assignedToName ? (' (assigned to ' + ticket.assignedToName + ')') : ''));
         });
 
-        function closeTicket(ticketId){
-            const tickets = JSON.parse(localStorage.getItem('tickets')||'[]');
-            const employees = JSON.parse(localStorage.getItem('employees')||'[]');
-            const t = tickets.find(x=>x.id===ticketId);
-            if(!t) { alert('Ticket not found'); return; }
-            const actorId = localStorage.getItem('userId');
-            const actor = employees.find(e=>e.id===actorId);
-            const isAdmin = localStorage.getItem('isAdmin')==='true';
-            const isAssignee = actorId === t.assignedTo;
-            const isDeptMember = actor && actor.department && (actor.department||'').toLowerCase() === (t.department||'').toLowerCase();
-            if(!(isAdmin || isAssignee || isDeptMember)) { alert('You are not authorized to close this ticket.'); return; }
-            const notes = prompt('Resolution notes (optional):');
-            t.status = 'Closed';
-            t.closedAt = new Date().toISOString();
-            t.closedBy = actorId;
-            t.closedByName = actor ? actor.name : '';
-            t.resolutionNotes = notes || '';
-            t.history = t.history || [];
-            t.history.push({ action: 'closed', by: actorId, byName: t.closedByName, at: t.closedAt, notes: t.resolutionNotes });
-            localStorage.setItem('tickets', JSON.stringify(tickets));
-            // notify creator and assignee
-            pushSentEmail(t.email, 'Your ticket '+t.id+' was closed', 'Resolution: ' + (t.resolutionNotes||''));
-            if(t.assignedTo) pushSentEmail(t.assignedToName + ' <'+( (employees.find(e=>e.id===t.assignedTo)||{}).email || '' )+'>', 'Ticket '+t.id+' closed', 'Ticket closed by '+(actor?actor.name:'') );
-            loadTickets(); updateStats();
-            alert('Ticket closed.');
-        }
+
 
         // Public holidays (YYYY-MM-DD) - edit as needed
         const PUBLIC_HOLIDAYS = [
@@ -867,12 +1006,6 @@
             const dd = String(d.getDate()).padStart(2,'0');
             return `${yyyy}-${mm}-${dd}`;
         }
-
-
-            return count;
-        }
-
-
 
         // Claims (Finance)
         function showNewClaimForm(){
@@ -1061,6 +1194,18 @@
 
         function loadLeaveRequests(){}
         function updateLeaveTypeBalanceDisplay(){}
+
+        // Attach sidebar listeners AFTER all functions are defined
+        console.log('[FINAL] Attaching sidebar listeners now...');
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                console.log('[FINAL] DOMContentLoaded fired');
+                attachSidebarListeners();
+            });
+        } else {
+            console.log('[FINAL] Document already loaded, attaching now');
+            attachSidebarListeners();
+        }
 
     </script>
     <!-- Ticket action modal -->
